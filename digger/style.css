@@ -181,6 +181,19 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .btn-ghost { background: #fff; color: var(--ink); }
 .btn-sm { min-height: 44px; font-size: 15px; width: auto; padding: 0 18px; justify-self: center; }
 
+.dur { display: grid; gap: 8px; }
+.dur-row { display: flex; gap: 8px; }
+.chip-btn {
+  flex: 1 1 0; min-height: 44px;
+  background: #fff; color: var(--ink);
+  border: 3px solid var(--ink); border-radius: 12px;
+  font-family: var(--font-pixel); font-size: 11px; letter-spacing: 1px;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.chip-btn.on { background: var(--yellow); }
+.chip-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+.chip-btn:focus-visible { outline: 4px solid var(--blue); outline-offset: 2px; }
+
 .or { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; }
 .or::before, .or::after { content: ''; flex: 1; height: 3px; background: #e2e6f5; border-radius: 3px; }
 
@@ -363,6 +376,15 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .hero h1 { margin-top: 10px; }
 }
 
+@media (max-width: 560px) {
+  .game { gap: 8px; }
+  .hint { display: none; }
+  .rulebar { font-size: 11.5px; padding: 6px 9px; line-height: 1.6; }
+  .stage { max-height: calc(100svh - 300px); }
+  #cv { width: auto; max-width: 100%; max-height: calc(100svh - 300px); margin: 0 auto; }
+  .pad { grid-template-columns: repeat(3, 56px); grid-template-rows: repeat(3, 48px); gap: 6px; }
+}
+
 @media (max-width: 520px) {
   .topbar { padding: 10px 12px; padding-top: max(10px, env(safe-area-inset-top)); }
   .brand-badge { width: 36px; height: 36px; font-size: 15px; }
@@ -380,12 +402,24 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .rulebar { font-size: 12.5px; padding: 7px 10px; }
 }
 
+@media (max-width: 380px) {
+  .hud-mid { padding: 5px 6px; }
+  .hud-round { font-size: 15px; }
+  .hud-em { font-size: 10.5px; }
+  .pcard-score { font-size: 26px; }
+  .pcard-name { font-size: 11.5px; }
+  .pad { grid-template-columns: repeat(3, 52px); grid-template-rows: repeat(3, 44px); }
+  .stage { max-height: calc(100svh - 286px); }
+  #cv { max-height: calc(100svh - 286px); }
+}
+
 @media (max-height: 520px) and (orientation: landscape) {
   .pad {
     grid-template-columns: repeat(3, 52px); grid-template-rows: repeat(3, 44px);
     position: fixed; inset-inline-end: 12px; bottom: 12px; z-index: 30;
     margin: 0;
   }
-  .stage { max-width: 70vw; margin-inline: auto; }
+  .stage { max-width: 70vw; max-height: calc(100svh - 120px); margin-inline: auto; }
+  #cv { max-height: calc(100svh - 130px); width: auto; max-width: 100%; }
   .hint { display: none; }
 }
