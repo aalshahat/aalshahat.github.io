@@ -163,7 +163,6 @@ function fail(msg) {
     syncHUD();
     resetHeld();
     onDisconnect(ref(db, roomPath('players/online1'))).set(false);
-    onDisconnect(ref(db, 'rooms/' + code)).remove();
     set(ref(db, roomPath('players/online1')), true).catch(() => {});
     unsubs.push(onValue(ref(db, roomPath('inputs/p2')), (sn) => {
       const v = sn.val();
@@ -294,7 +293,6 @@ async function startHosting() {
 
   const onDis1 = onDisconnect(ref(db, roomPath('players/online1')));
   onDis1.set(false);
-  onDisconnect(ref(db, 'rooms/' + code)).remove();
   set(ref(db, roomPath('players/online1')), true).catch(() => {});
 
   unsubs.push(onValue(ref(db, roomPath('players/p2')), (snap) => {
@@ -560,7 +558,6 @@ btnCancel.addEventListener('click', () => {
     syncHUD();
     resetHeld();
     onDisconnect(ref(db, roomPath('players/online1'))).set(false);
-    onDisconnect(ref(db, 'rooms/' + code)).remove();
     set(ref(db, roomPath('players/online1')), true).catch(() => {});
     unsubs.push(onValue(ref(db, roomPath('inputs/p2')), (sn) => {
       const v = sn.val();
@@ -834,7 +831,13 @@ btnNext.addEventListener('click', () => {
   pushState();
 });
 
-btnLeave.addEventListener('click', () => { location.reload(); });
+btnLeave.addEventListener('click', () => {
+  if (role === 'host' && db && code) {
+    try { remove(ref(db, 'rooms/' + code)).catch(() => {}); } catch (e) {}
+  }
+  clearSession();
+  setTimeout(() => location.reload(), 150);
+});
 
 /* ---------------- main loop ---------------- */
 let lastT = 0;
@@ -898,7 +901,6 @@ async function tryResume() {
     syncHUD();
     resetHeld();
     onDisconnect(ref(db, roomPath('players/online1'))).set(false);
-    onDisconnect(ref(db, 'rooms/' + code)).remove();
     set(ref(db, roomPath('players/online1')), true).catch(() => {});
     unsubs.push(onValue(ref(db, roomPath('inputs/p2')), (sn) => {
       const v = sn.val();
