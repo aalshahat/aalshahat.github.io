@@ -34,8 +34,60 @@ const youLives = el('youLives'), themLives = el('themLives');
 const youWins = el('youWins'), themWins = el('themWins');
 const roundNum = el('roundNum'), emLeft = el('emLeft'), clockEl = el('clock');
 const pad = el('pad');
+const btnSolo = el('btnSolo'), durRow = el('durRow');
 
 const CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const SAVE_KEY = 'digger.room';
+const STATE_KEY = 'digger.state.';
+
+let roundSec = 150;
+let soloBest = 0;
+
+function saveSession(c, seat, sec) {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ code: c, seat: seat, sec: sec })); } catch (e) {}
+}
+function loadSession() {
+  try { return JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) { return null; }
+}
+function clearSession() {
+  try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+}
+function saveState(snap) {
+  try { localStorage.setItem(STATE_KEY + code, JSON.stringify(snap)); } catch (e) {}
+}
+function loadState(c) {
+  try { return JSON.parse(localStorage.getItem(STATE_KEY + c) || 'null'); } catch (e) { return null; }
+}
+
+let actx = null;
+function audioCtx() {
+  if (!actx) {
+    try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { actx = null; }
+  }
+  if (actx && actx.state === 'suspended') { try { actx.resume(); } catch (e) {} }
+  return actx;
+}
+function tone(freqs, step, type, vol) {
+  const a = audioCtx();
+  if (!a) return;
+  let t = a.currentTime;
+  for (let i = 0; i < freqs.length; i++) {
+    const o = a.createOscillator();
+    const g = a.createGain();
+    o.type = type || 'square';
+    o.frequency.setValueAtTime(freqs[i], t);
+    g.gain.setValueAtTime(vol || 0.07, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + step * 0.95);
+    o.connect(g);
+    g.connect(a.destination);
+    o.start(t);
+    o.stop(t + step);
+    t += step * 0.85;
+  }
+}
+function playWin() { tone([523, 659, 784, 1047], 0.13, 'square', 0.07); }
+function playLose() { tone([392, 330, 262, 196], 0.17, 'triangle', 0.09); }
+function playPick() { tone([880], 0.06, 'square', 0.04); }
 const TICK_MS = 90;
 const HOST_WAIT_MS = 180000;
 const JOIN_WAIT_MS = 20000;
@@ -67,7 +119,98 @@ function genCode() {
 function fail(msg) {
   connecting = false;
   clearTimer();
-  setStatus('مش متصل', 'off');
+  async function tryResume() {
+  const saved = loadSession();
+  if (!saved || !saved.code || saved.code.length !== 4) return;
+  try {
+    await ensureAuth();
+  } catch (e) {
+    clearSession();
+    return;
+  }
+  code = saved.code;
+  roundSec = saved.sec || 150;
+  let snap;
+  try {
+    snap = await get(ref(db, roomPath('players')));
+  } catch (e) {
+    clearSession();
+    code = null;
+    return;
+  }
+  const players = snap.exists() ? snap.val() : null;
+  if (!players || !players.p1) {
+    clearSession();
+    code = null;
+    return;
+  }
+
+  if (saved.seat === 'p1' && players.p1 === uid) {
+    role = 'host';
+    myIndex = 0;
+    setStatus('متصل', 'on');
+    lobby.hidden = true;
+    game.hidden = false;
+    overlay.hidden = true;
+    lastOverKey = '';
+    D.setSolo(false);
+    D.setRoundTime(roundSec);
+    const local = loadState(code);
+    if (local) D.restore(local);
+    else { S.wins = [0, 0]; D.newLevel(1); }
+    D.liveView(view);
+    syncHUD();
+    resetHeld();
+    onDisconnect(ref(db, roomPath('players/online1'))).set(false);
+    onDisconnect(ref(db, 'rooms/' + code)).remove();
+    set(ref(db, roomPath('players/online1')), true).catch(() => {});
+    unsubs.push(onValue(ref(db, roomPath('inputs/p2')), (sn) => {
+      const v = sn.val();
+      if (v) D.setInput(1, v.dx | 0, v.dy | 0);
+    }));
+    unsubs.push(onValue(ref(db, roomPath('players/online2')), (sn) => {
+      if (sn.exists() && sn.val() === false && !lost) showOverlayLost();
+    }));
+    if (tickTimer) clearInterval(tickTimer);
+    tickTimer = setInterval(pushState, TICK_MS);
+    pushState();
+    return;
+  }
+
+  if (saved.seat === 'p2' && (!players.p2 || players.p2 === uid)) {
+    if (!players.p2) {
+      try { await set(ref(db, roomPath('players/p2')), uid); } catch (e) {}
+    }
+    role = 'client';
+    myIndex = 1;
+    setStatus('متصل', 'on');
+    lobby.hidden = true;
+    game.hidden = false;
+    overlay.hidden = true;
+    lastOverKey = '';
+    onDisconnect(ref(db, roomPath('players/online2'))).set(false);
+    onDisconnect(ref(db, roomPath('players/p2'))).remove();
+    set(ref(db, roomPath('players/online2')), true).catch(() => {});
+    unsubs.push(onValue(ref(db, roomPath('state')), (sn) => {
+      if (!sn.exists()) return;
+      const val = sn.val();
+      if (!val || !val.g) return;
+      if (!started) beginClient();
+      D.applySnapshot(view, val);
+      if (!game.hidden) { syncHUD(); syncOverlay(); }
+    }));
+    unsubs.push(onValue(ref(db, roomPath('players/online1')), (sn) => {
+      if (sn.exists() && sn.val() === false && !lost) showOverlayLost();
+    }));
+    return;
+  }
+
+  clearSession();
+  code = null;
+}
+
+setStatus('مش متصل', 'off');
+tryResume();
   showError(msg);
   setLobbyStatus('لسه في الرئيسية. جرّب تاني.');
   lobbyWait.hidden = true;
@@ -177,8 +320,10 @@ function beginHost() {
   lastOverKey = '';
 
   S.wins = [0, 0];
+  D.setRoundTime(roundSec);
   D.newLevel(1);
   D.liveView(view);
+  saveSession(code, 'p1', roundSec);
   syncHUD();
   resetHeld();
   pushState();
@@ -202,6 +347,7 @@ function pushState() {
   const s = D.snapshot();
   s.seq = ++seq;
   set(ref(db, roomPath('state')), s).catch(() => {});
+  if (seq % 10 === 1) saveState(s);
 }
 
 /* ---------------- client ---------------- */
@@ -251,6 +397,7 @@ async function joinRoom(wanted) {
 
   role = 'client';
   myIndex = 1;
+  saveSession(code, 'p2', roundSec);
   const onDis2 = onDisconnect(ref(db, roomPath('players/online2')));
   onDis2.set(false);
   onDisconnect(ref(db, roomPath('players/p2'))).remove();
@@ -301,6 +448,40 @@ function messageFor(e, where) {
     : 'مش عارفين ندخل الغرفة دي. جرّب تاني.';
 }
 
+/* ---------------- duration + solo ---------------- */
+Array.prototype.forEach.call(durRow.querySelectorAll('.chip-btn'), (b) => {
+  b.addEventListener('click', () => {
+    roundSec = parseInt(b.getAttribute('data-sec'), 10) || 150;
+    Array.prototype.forEach.call(durRow.querySelectorAll('.chip-btn'), (x) => {
+      x.classList.toggle('on', x === b);
+    });
+    audioCtx();
+  });
+});
+
+btnSolo.addEventListener('click', () => {
+  if (connecting) return;
+  clearError();
+  teardown();
+  role = 'solo';
+  myIndex = 0;
+  setStatus('لعب فردي', 'on');
+  lobby.hidden = true;
+  game.hidden = false;
+  overlay.hidden = true;
+  lastOverKey = '';
+  D.setSolo(true);
+  D.setRoundTime(roundSec);
+  S.wins = [0, 0];
+  D.setRoundTime(roundSec);
+  D.newLevel(1);
+  D.liveView(view);
+  saveSession(code, 'p1', roundSec);
+  syncHUD();
+  resetHeld();
+  audioCtx();
+});
+
 /* ---------------- lobby wiring ---------------- */
 btnHost.addEventListener('click', () => {
   if (connecting) return;
@@ -335,7 +516,98 @@ btnCancel.addEventListener('click', () => {
   teardown();
   lobbyWait.hidden = true;
   lobbyHome.hidden = false;
-  setStatus('مش متصل', 'off');
+  async function tryResume() {
+  const saved = loadSession();
+  if (!saved || !saved.code || saved.code.length !== 4) return;
+  try {
+    await ensureAuth();
+  } catch (e) {
+    clearSession();
+    return;
+  }
+  code = saved.code;
+  roundSec = saved.sec || 150;
+  let snap;
+  try {
+    snap = await get(ref(db, roomPath('players')));
+  } catch (e) {
+    clearSession();
+    code = null;
+    return;
+  }
+  const players = snap.exists() ? snap.val() : null;
+  if (!players || !players.p1) {
+    clearSession();
+    code = null;
+    return;
+  }
+
+  if (saved.seat === 'p1' && players.p1 === uid) {
+    role = 'host';
+    myIndex = 0;
+    setStatus('متصل', 'on');
+    lobby.hidden = true;
+    game.hidden = false;
+    overlay.hidden = true;
+    lastOverKey = '';
+    D.setSolo(false);
+    D.setRoundTime(roundSec);
+    const local = loadState(code);
+    if (local) D.restore(local);
+    else { S.wins = [0, 0]; D.newLevel(1); }
+    D.liveView(view);
+    syncHUD();
+    resetHeld();
+    onDisconnect(ref(db, roomPath('players/online1'))).set(false);
+    onDisconnect(ref(db, 'rooms/' + code)).remove();
+    set(ref(db, roomPath('players/online1')), true).catch(() => {});
+    unsubs.push(onValue(ref(db, roomPath('inputs/p2')), (sn) => {
+      const v = sn.val();
+      if (v) D.setInput(1, v.dx | 0, v.dy | 0);
+    }));
+    unsubs.push(onValue(ref(db, roomPath('players/online2')), (sn) => {
+      if (sn.exists() && sn.val() === false && !lost) showOverlayLost();
+    }));
+    if (tickTimer) clearInterval(tickTimer);
+    tickTimer = setInterval(pushState, TICK_MS);
+    pushState();
+    return;
+  }
+
+  if (saved.seat === 'p2' && (!players.p2 || players.p2 === uid)) {
+    if (!players.p2) {
+      try { await set(ref(db, roomPath('players/p2')), uid); } catch (e) {}
+    }
+    role = 'client';
+    myIndex = 1;
+    setStatus('متصل', 'on');
+    lobby.hidden = true;
+    game.hidden = false;
+    overlay.hidden = true;
+    lastOverKey = '';
+    onDisconnect(ref(db, roomPath('players/online2'))).set(false);
+    onDisconnect(ref(db, roomPath('players/p2'))).remove();
+    set(ref(db, roomPath('players/online2')), true).catch(() => {});
+    unsubs.push(onValue(ref(db, roomPath('state')), (sn) => {
+      if (!sn.exists()) return;
+      const val = sn.val();
+      if (!val || !val.g) return;
+      if (!started) beginClient();
+      D.applySnapshot(view, val);
+      if (!game.hidden) { syncHUD(); syncOverlay(); }
+    }));
+    unsubs.push(onValue(ref(db, roomPath('players/online1')), (sn) => {
+      if (sn.exists() && sn.val() === false && !lost) showOverlayLost();
+    }));
+    return;
+  }
+
+  clearSession();
+  code = null;
+}
+
+setStatus('مش متصل', 'off');
+tryResume();
   setLobbyStatus('اتلغت الغرفة.');
   clearError();
 });
@@ -372,7 +644,7 @@ let inputSeq = 0;
 function commitInput() {
   if (!role) return;
   const d = currentDir();
-  if (role === 'host') {
+  if (role === 'host' || role === 'solo') {
     D.setInput(0, d.dx, d.dy);
     return;
   }
@@ -492,6 +764,19 @@ function syncOverlay() {
   const mine = view.players[myIndex] || { score: 0 };
   const theirs = view.players[1 - myIndex] || { score: 0 };
 
+  if (role === 'solo') {
+    overTag.textContent = 'SOLO';
+    overTitle.textContent = view.over.reason === 'lives' ? 'خلصت أرواحك' : 'خلصت المستوى';
+    overText.textContent = 'نقاطك ' + mine.score + '. جولة جديدة بنفس الوقت.';
+    overYou.textContent = mine.score;
+    overThem.textContent = 0;
+    btnNext.hidden = false;
+    btnLeave.textContent = 'اطلع للرئيسية';
+    overlay.hidden = false;
+    if (view.over.reason === 'lives') playLose(); else playWin();
+    return;
+  }
+
   overTag.textContent = 'ROUND ' + view.round;
   if (w === -1) {
     overTitle.textContent = 'تعادل';
@@ -515,9 +800,18 @@ function syncOverlay() {
   btnNext.hidden = role !== 'host';
   if (role !== 'host') overText.textContent += ' مستني صاحب الغرفة يبدأ جولة جديدة.';
   overlay.hidden = false;
+  if (w === myIndex) playWin(); else if (w !== -1) playLose();
 }
 
 btnNext.addEventListener('click', () => {
+  if (role === 'solo') {
+    D.newLevel(S.round + 1);
+    lastOverKey = '';
+    overlay.hidden = true;
+    D.liveView(view);
+    syncHUD();
+    return;
+  }
   if (role !== 'host') return;
   D.newLevel(S.round + 1);
   lastOverKey = '';
@@ -536,7 +830,7 @@ function loop(t) {
   lastT = t;
 
   if (!game.hidden && view.ready) {
-    if (role === 'host') {
+    if (role === 'host' || role === 'solo') {
       D.update(dt);
       D.liveView(view);
       syncHUD();
@@ -548,4 +842,95 @@ function loop(t) {
 }
 requestAnimationFrame(loop);
 
+async function tryResume() {
+  const saved = loadSession();
+  if (!saved || !saved.code || saved.code.length !== 4) return;
+  try {
+    await ensureAuth();
+  } catch (e) {
+    clearSession();
+    return;
+  }
+  code = saved.code;
+  roundSec = saved.sec || 150;
+  let snap;
+  try {
+    snap = await get(ref(db, roomPath('players')));
+  } catch (e) {
+    clearSession();
+    code = null;
+    return;
+  }
+  const players = snap.exists() ? snap.val() : null;
+  if (!players || !players.p1) {
+    clearSession();
+    code = null;
+    return;
+  }
+
+  if (saved.seat === 'p1' && players.p1 === uid) {
+    role = 'host';
+    myIndex = 0;
+    setStatus('متصل', 'on');
+    lobby.hidden = true;
+    game.hidden = false;
+    overlay.hidden = true;
+    lastOverKey = '';
+    D.setSolo(false);
+    D.setRoundTime(roundSec);
+    const local = loadState(code);
+    if (local) D.restore(local);
+    else { S.wins = [0, 0]; D.newLevel(1); }
+    D.liveView(view);
+    syncHUD();
+    resetHeld();
+    onDisconnect(ref(db, roomPath('players/online1'))).set(false);
+    onDisconnect(ref(db, 'rooms/' + code)).remove();
+    set(ref(db, roomPath('players/online1')), true).catch(() => {});
+    unsubs.push(onValue(ref(db, roomPath('inputs/p2')), (sn) => {
+      const v = sn.val();
+      if (v) D.setInput(1, v.dx | 0, v.dy | 0);
+    }));
+    unsubs.push(onValue(ref(db, roomPath('players/online2')), (sn) => {
+      if (sn.exists() && sn.val() === false && !lost) showOverlayLost();
+    }));
+    if (tickTimer) clearInterval(tickTimer);
+    tickTimer = setInterval(pushState, TICK_MS);
+    pushState();
+    return;
+  }
+
+  if (saved.seat === 'p2' && (!players.p2 || players.p2 === uid)) {
+    if (!players.p2) {
+      try { await set(ref(db, roomPath('players/p2')), uid); } catch (e) {}
+    }
+    role = 'client';
+    myIndex = 1;
+    setStatus('متصل', 'on');
+    lobby.hidden = true;
+    game.hidden = false;
+    overlay.hidden = true;
+    lastOverKey = '';
+    onDisconnect(ref(db, roomPath('players/online2'))).set(false);
+    onDisconnect(ref(db, roomPath('players/p2'))).remove();
+    set(ref(db, roomPath('players/online2')), true).catch(() => {});
+    unsubs.push(onValue(ref(db, roomPath('state')), (sn) => {
+      if (!sn.exists()) return;
+      const val = sn.val();
+      if (!val || !val.g) return;
+      if (!started) beginClient();
+      D.applySnapshot(view, val);
+      if (!game.hidden) { syncHUD(); syncOverlay(); }
+    }));
+    unsubs.push(onValue(ref(db, roomPath('players/online1')), (sn) => {
+      if (sn.exists() && sn.val() === false && !lost) showOverlayLost();
+    }));
+    return;
+  }
+
+  clearSession();
+  code = null;
+}
+
 setStatus('مش متصل', 'off');
+tryResume();
