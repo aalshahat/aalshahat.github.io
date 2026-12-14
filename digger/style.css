@@ -345,8 +345,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .pad-btn:active, .pad-btn.on { background: var(--yellow); color: var(--ink); border-color: var(--yellow-deep); transform: translateY(3px); box-shadow: 0 2px 0 #050c24; }
 .pad-up { grid-area: 1 / 2; }
-.pad-left { grid-area: 2 / 1; }
-.pad-right { grid-area: 2 / 3; }
+.pad-left { grid-area: 2 / 3; }
+.pad-right { grid-area: 2 / 1; }
 .pad-down { grid-area: 3 / 2; }
 
 .hint {
