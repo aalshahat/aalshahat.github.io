@@ -451,3 +451,15 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @media (min-width: 861px) {
   .lobby { grid-template-columns: minmax(0, 1.25fr) minmax(0, .85fr); }
 }
+
+/* short screens: keep the pad on screen */
+@media (max-height: 700px) {
+  .pad {
+    position: fixed; inset-inline-end: 12px; bottom: 10px; z-index: 30;
+    grid-template-columns: repeat(3, 54px); grid-template-rows: repeat(3, 46px);
+    margin: 0;
+  }
+  .hint { display: none; }
+  .stage { max-height: calc(100svh - 240px); }
+  #cv { max-height: calc(100svh - 240px); width: auto; max-width: 100%; margin: 0 auto; }
+}
