@@ -315,6 +315,22 @@ button { font: inherit; color: inherit; cursor: pointer; }
   touch-action: none;
 }
 
+.statusbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  background: linear-gradient(180deg, #d8d8cf 0%, #b9b9b0 55%, #8f8f86 100%);
+  border-top: 4px solid #6f6f66;
+  padding: 5px 10px;
+  line-height: 1;
+}
+.sb { display: flex; align-items: baseline; gap: 6px; }
+.sb b { font-size: 7px; color: #3a3a34; letter-spacing: 0; }
+.sb i { font-family: var(--font-display); font-style: normal; font-size: 19px; color: #17170f; letter-spacing: 1px; direction: ltr; }
+@media (max-width: 520px) {
+  .sb i { font-size: 16px; }
+  .sb b { font-size: 6px; }
+  .statusbar { padding: 4px 7px; }
+}
+
 .overlay {
   position: absolute; inset: 0;
   display: grid; place-items: center;
