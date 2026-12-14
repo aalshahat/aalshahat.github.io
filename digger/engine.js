@@ -478,10 +478,10 @@
     v.timeLeft = s.tl;
     for (var i = 0; i < v.dirt.length; i++) v.dirt[i] = s.g.charCodeAt(i) === 49 ? 1 : 0;
 
-    v.emeralds = s.e.map(function (a) { return { cx: a[0], cy: a[1] }; });
+    v.emeralds = (s.e || []).map(function (a) { return { cx: a[0], cy: a[1] }; });
 
     var seenB = {};
-    v.bags = s.b.map(function (a) {
+    v.bags = (s.b || []).map(function (a) {
       var id = a[0];
       seenB[id] = 1;
       if (!v.bagPos[id]) v.bagPos[id] = { x: a[1], y: a[2] };
@@ -490,7 +490,7 @@
     for (var kb in v.bagPos) if (!seenB[kb]) delete v.bagPos[kb];
 
     var seenM = {};
-    v.monsters = s.m.map(function (a) {
+    v.monsters = (s.m || []).map(function (a) {
       var id = a[0];
       seenM[id] = 1;
       if (!v.monPos[id]) v.monPos[id] = { x: a[1], y: a[2] };
@@ -498,7 +498,7 @@
     });
     for (var km in v.monPos) if (!seenM[km]) delete v.monPos[km];
 
-    v.players = s.p.map(function (a, n) {
+    v.players = (s.p || []).map(function (a, n) {
       if (!v.plyPos[n]) v.plyPos[n] = { x: a[0], y: a[1] };
       return { x: a[0], y: a[1], score: a[2], lives: a[3], alive: a[4] === 1, invuln: a[5] === 1 };
     });
