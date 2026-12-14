@@ -12,7 +12,7 @@
   var ROUND_TIME = 150;
 
   var COL = {
-    ink: '#0b1640', ink2: '#12245c', dirt: '#c79a63', dirtDark: '#a97c47',
+    ink: '#0b1640', ink2: '#12245c', dirt: '#dcbb85', dirtDark: '#c39a5f',
     paper: '#fffdf5', yellow: '#ffd23f', emerald: '#2ecc71', emeraldDark: '#1f9c55',
     red: '#ff4d3d', redDark: '#c62c1f', sky: '#7cc4ff', blue: '#2f6bff'
   };
