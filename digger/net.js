@@ -35,6 +35,7 @@ const youWins = el('youWins'), themWins = el('themWins');
 const roundNum = el('roundNum'), emLeft = el('emLeft'), clockEl = el('clock');
 const pad = el('pad');
 const btnSolo = el('btnSolo'), durRow = el('durRow');
+const sbScore = el('sbScore'), sbCave = el('sbCave'), sbRecord = el('sbRecord'), sbLives = el('sbLives');
 
 const CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const SAVE_KEY = 'digger.room';
@@ -731,6 +732,18 @@ function syncHUD() {
   themWins.textContent = 'WINS ' + (view.wins[1 - myIndex] || 0);
   roundNum.textContent = view.round;
   emLeft.textContent = view.emeralds.length;
+  const pad3 = (n) => ('00' + Math.max(0, n | 0)).slice(-3);
+  sbScore.textContent = pad3(me.score);
+  sbCave.textContent = pad3(view.round);
+  sbLives.textContent = ('0' + Math.max(0, me.lives | 0)).slice(-2);
+  try {
+    const prevBest = parseInt(localStorage.getItem('digger.record') || '0', 10) || 0;
+    if ((me.score | 0) > prevBest) localStorage.setItem('digger.record', String(me.score | 0));
+    sbRecord.textContent = pad3(Math.max(prevBest, me.score | 0));
+  } catch (e) {
+    sbRecord.textContent = pad3(me.score);
+  }
+
   const tl = Math.max(0, Math.ceil(view.timeLeft || 0));
   const mm = Math.floor(tl / 60), ss = tl % 60;
   clockEl.textContent = mm + ':' + (ss < 10 ? '0' + ss : ss);
