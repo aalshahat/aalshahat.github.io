@@ -150,6 +150,7 @@ async function startHosting() {
 
   const onDis1 = onDisconnect(ref(db, roomPath('players/online1')));
   onDis1.set(false);
+  onDisconnect(ref(db, 'rooms/' + code)).remove();
   set(ref(db, roomPath('players/online1')), true).catch(() => {});
 
   unsubs.push(onValue(ref(db, roomPath('players/p2')), (snap) => {
@@ -252,6 +253,7 @@ async function joinRoom(wanted) {
   myIndex = 1;
   const onDis2 = onDisconnect(ref(db, roomPath('players/online2')));
   onDis2.set(false);
+  onDisconnect(ref(db, roomPath('players/p2'))).remove();
   set(ref(db, roomPath('players/online2')), true).catch(() => {});
 
   unsubs.push(onValue(ref(db, roomPath('state')), (s) => {
