@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>الحفار — لعبة تنافسية بين لاعبين</title>
+<meta name="description" content="الحفار: نفس الملعب للاعبين، احفر واجمع الإميرالد وأسقط الشنط على الوحوش. العب أونلاين مع صاحبك بكود غرفة.">
+<meta name="theme-color" content="#0b1640">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Lalezar&family=Press+Start+2P&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="sky" aria-hidden="true"><i class="st s1"></i><i class="st s2"></i><i class="st s3"></i><i class="st s4"></i><i class="st s5"></i></div>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-badge" aria-hidden="true">D</div>
+    <div class="brand-text">
+      <div class="pixel brand-en">DIGGER</div>
+      <div class="brand-ar">الحفار</div>
+    </div>
+  </div>
+  <div class="chip" id="netChip"><span class="chip-dot" id="netDot"></span><span id="netText">مش متصل</span></div>
+</header>
+
+<main class="wrap">
+
+  <!-- ============ LOBBY ============ -->
+  <section id="lobby" class="lobby">
+    <div class="card hero">
+      <div class="pixel hero-tag">2 PLAYERS · 1 FIELD</div>
+      <h1>احفر أسرع منه</h1>
+      <p class="lead">ملعب واحد، نفس الإميرالد، ولاعبين بيحفروا في نفس الوقت. مفيش أدوار ولا استنى دورك: اللي يطلع بنقاط أكتر لما الإميرالد تخلص هو اللي يكسب.</p>
+
+      <ul class="rules">
+        <li><b>١</b><span>احفر في التراب واجمع الإميرالد. كل إميرالدة <b>٢٥</b> نقطة.</span></li>
+        <li><b>٢</b><span>لو حفرت تحت شنطة ذهبية، الشنطة تقع. لو وقعت على وحش تموّته وتاخد <b>١٥٠</b>، ولو لمستها وهي نازلة تموّتك إنت كمان.</span></li>
+        <li><b>٣</b><span>تقدر تاخد الشنطة بنفسك لو وصلتها وهي ثابتة: <b>١٠٠</b> نقطة.</span></li>
+        <li><b>٤</b><span>الوحوش بتجري في الأنفاق اللي إنت والخصم حفرتوها. لو لمستك تخسر روح، وعندك ٣ أرواح.</span></li>
+      </ul>
+
+      <div class="winline">
+        <span class="pixel winline-tag">WIN</span>
+        <span>الجولة دقيقتين ونص. تكسب لو نقاطك أعلى لما الإميرالد تخلص أو الوقت يخلص. ولو خسرت أرواحك الثلاثة، الخصم يكسب على طول.</span>
+      </div>
+    </div>
+
+    <div class="card act">
+      <div class="pixel act-tag">ONLINE · 2P</div>
+
+      <div id="lobbyHome">
+        <button class="btn btn-primary" id="btnHost" type="button">اعمل غرفة</button>
+        <div class="or"><span>أو</span></div>
+        <label class="field-label" for="codeInput">معاك كود من صاحبك؟</label>
+        <div class="join-row">
+          <input id="codeInput" class="code-input" type="text" inputmode="latin" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="4" placeholder="ABCD" aria-label="كود الغرفة">
+          <button class="btn btn-ghost" id="btnJoin" type="button">ادخل</button>
+        </div>
+      </div>
+
+      <div id="lobbyWait" hidden>
+        <p class="wait-title">كود الغرفة</p>
+        <div class="roomcode" id="roomCode" dir="ltr">----</div>
+        <p class="wait-note">ابعت الكود لصاحبك، وأول ما يدخل نبدأ.</p>
+        <div class="loader" aria-hidden="true"><i></i><i></i><i></i></div>
+        <button class="btn btn-ghost btn-sm" id="btnCancel" type="button">إلغاء</button>
+      </div>
+
+      <p class="status-line" id="lobbyStatus">جاهز. اختار غرفة أو ادخل بكود.</p>
+      <div class="alert" id="lobbyError" hidden></div>
+
+      <div class="controls-note">
+        <p><b>الكيبورد:</b> الأسهم أو <span class="ltr">W A S D</span></p>
+        <p><b>الموبايل:</b> زرار الاتجاهات اللي تحت الملعب</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GAME ============ -->
+  <section id="game" class="game" hidden>
+    <div class="hud">
+      <div class="pcard pcard-you">
+        <div class="pcard-top"><span class="pixel">YOU</span><span class="pcard-name">أنت</span></div>
+        <div class="pcard-score" id="youScore">0</div>
+        <div class="pcard-foot"><span class="pcard-lives" id="youLives" aria-label="أرواحك"></span><span class="pixel pcard-wins" id="youWins">WINS 0</span></div>
+      </div>
+
+      <div class="hud-mid">
+        <div class="hud-round">الجولة <span id="roundNum">1</span></div>
+        <div class="pixel hud-clock" id="clock">2:30</div>
+        <div class="hud-em"><b id="emLeft">20</b> إميرالد فاضلة</div>
+      </div>
+
+      <div class="pcard pcard-them">
+        <div class="pcard-top"><span class="pixel">RIVAL</span><span class="pcard-name">الخصم</span></div>
+        <div class="pcard-score" id="themScore">0</div>
+        <div class="pcard-foot"><span class="pcard-lives" id="themLives" aria-label="أرواح الخصم"></span><span class="pixel pcard-wins" id="themWins">WINS 0</span></div>
+      </div>
+    </div>
+
+    <p class="rulebar" id="rulebar">الجولة دقيقتين ونص. اللي نقاطه أعلى لما الإميرالد تخلص أو الوقت يخلص هو اللي يكسب، ولو خسرت أرواحك الثلاثة الخصم يكسب على طول.</p>
+
+    <div class="stage">
+      <canvas id="cv" width="480" height="336" aria-label="ملعب الحفار"></canvas>
+      <div class="overlay" id="overlay" hidden>
+        <div class="overlay-card">
+          <div class="pixel overlay-tag" id="overTag">ROUND OVER</div>
+          <h2 id="overTitle">خلصت</h2>
+          <p id="overText"></p>
+          <div class="overlay-scores">
+            <div><span class="pixel">YOU</span><b id="overYou">0</b></div>
+            <div><span class="pixel">RIVAL</span><b id="overThem">0</b></div>
+          </div>
+          <button class="btn btn-primary" id="btnNext" type="button" hidden>جولة جديدة</button>
+          <button class="btn btn-ghost" id="btnLeave" type="button">اطلع للرئيسية</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="pad" id="pad" aria-label="زرار الاتجاهات">
+      <button class="pad-btn pad-up" data-dir="up" type="button" aria-label="فوق"><span>▲</span></button>
+      <button class="pad-btn pad-left" data-dir="left" type="button" aria-label="شمال"><span>◀</span></button>
+      <button class="pad-btn pad-right" data-dir="right" type="button" aria-label="يمين"><span>▶</span></button>
+      <button class="pad-btn pad-down" data-dir="down" type="button" aria-label="تحت"><span>▼</span></button>
+    </div>
+
+    <p class="hint" id="hint">الأسهم أو <span class="ltr">W A S D</span> على الكيبورد. على الموبايل استخدم الزرار اللي تحت.</p>
+  </section>
+
+</main>
+
+<script src="engine.js"></script>
+<script type="module" src="net.js"></script>
+</body>
+</html>
