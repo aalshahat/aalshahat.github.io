@@ -439,3 +439,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
   #cv { max-height: calc(100svh - 130px); width: auto; max-width: 100%; }
   .hint { display: none; }
 }
+
+/* ---------- responsive safety net ---------- */
+.lobby { grid-template-columns: minmax(0, 1fr); }
+.lobby > .card { min-width: 0; }
+.join-row, .code-input, .dur-row { min-width: 0; }
+.hud > * { min-width: 0; }
+.stage { width: 100%; }
+#cv { display: block; }
+@media (min-width: 861px) {
+  .lobby { grid-template-columns: minmax(0, 1.25fr) minmax(0, .85fr); }
+}
