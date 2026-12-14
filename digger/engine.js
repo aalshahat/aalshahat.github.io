@@ -88,6 +88,8 @@
     players: [],
     over: null,
     timeLeft: ROUND_TIME,
+    roundTime: ROUND_TIME,
+    solo: false,
     nextId: 1
   };
 
@@ -135,7 +137,7 @@
     S.phase = 'playing';
     S.round = round;
     S.over = null;
-    S.timeLeft = ROUND_TIME;
+    S.timeLeft = S.roundTime;
     S.nextId = 1;
     S.dirt = new Uint8Array(COLS * ROWS);
     for (var i = 0; i < S.dirt.length; i++) S.dirt[i] = 1;
@@ -196,6 +198,10 @@
     S.players = [mkPlayer(0, 1, 1), mkPlayer(1, COLS - 2, ROWS - 2)];
     S.players[0].score = 0;
     S.players[1].score = 0;
+    if (S.solo) {
+      S.players[1].solo = true;
+      S.players[1].alive = false;
+    }
   }
 
   /* ---------------- movement ---------------- */
@@ -227,6 +233,7 @@
   }
 
   function playerTick(p, dt) {
+    if (p.solo) return;
     if (p.invuln > 0) p.invuln -= dt;
     if (!p.alive) {
       p.respawn -= dt;
@@ -275,7 +282,7 @@
   }
 
   function killPlayer(p) {
-    if (!p.alive || p.invuln > 0) return;
+    if (p.solo || !p.alive || p.invuln > 0) return;
     p.alive = false;
     p.lives -= 1;
     p.moving = false;
@@ -396,7 +403,7 @@
       if (!m.alive) continue;
       for (var j = 0; j < S.players.length; j++) {
         var p = S.players[j];
-        if (!p.alive) continue;
+        if (!p.alive || p.solo) continue;
         if (Math.abs(m.x - p.x) < .62 && Math.abs(m.y - p.y) < .62) killPlayer(p);
       }
     }
@@ -410,6 +417,7 @@
   }
 
   function scoreWinner() {
+    if (S.solo) return 0;
     var a = S.players[0].score, b = S.players[1].score;
     if (a > b) return 0;
     if (b > a) return 1;
@@ -452,7 +460,7 @@
         return [m.id, +m.x.toFixed(2), +m.y.toFixed(2), m.alive ? 1 : 0, m.cx, m.cy];
       }),
       p: S.players.map(function (p) {
-        return [+p.x.toFixed(2), +p.y.toFixed(2), p.score, p.lives, p.alive ? 1 : 0, p.invuln > 0 ? 1 : 0];
+        return [+p.x.toFixed(2), +p.y.toFixed(2), p.score, p.lives, p.alive ? 1 : 0, p.invuln > 0 ? 1 : 0, p.solo ? 1 : 0];
       }),
       w: [S.wins[0], S.wins[1]],
       tl: Math.ceil(S.timeLeft),
@@ -500,7 +508,7 @@
 
     v.players = (s.p || []).map(function (a, n) {
       if (!v.plyPos[n]) v.plyPos[n] = { x: a[0], y: a[1] };
-      return { x: a[0], y: a[1], score: a[2], lives: a[3], alive: a[4] === 1, invuln: a[5] === 1 };
+      return { x: a[0], y: a[1], score: a[2], lives: a[3], alive: a[4] === 1, invuln: a[5] === 1, solo: a[6] === 1 };
     });
     v.ready = true;
   }
@@ -520,7 +528,7 @@
       return { id: m.id, x: m.x, y: m.y, alive: m.alive };
     });
     v.players = S.players.map(function (p) {
-      return { x: p.x, y: p.y, score: p.score, lives: p.lives, alive: p.alive, invuln: p.invuln > 0 };
+      return { x: p.x, y: p.y, score: p.score, lives: p.lives, alive: p.alive, invuln: p.invuln > 0, solo: !!p.solo };
     });
     for (var i = 0; i < v.bags.length; i++) v.bagPos[v.bags[i].id] = { x: v.bags[i].x, y: v.bags[i].y };
     for (var j = 0; j < v.monsters.length; j++) v.monPos[v.monsters[j].id] = { x: v.monsters[j].x, y: v.monsters[j].y };
@@ -587,6 +595,7 @@
 
     for (i = 0; i < v.players.length; i++) {
       var p = v.players[i];
+      if (p.solo) continue;
       var pp = v.plyPos[i];
       if (!pp) { pp = { x: p.x, y: p.y }; v.plyPos[i] = pp; }
       if (Math.abs(pp.x - p.x) > 3 || Math.abs(pp.y - p.y) > 3) { pp.x = p.x; pp.y = p.y; }
@@ -605,7 +614,46 @@
     }
   }
 
+  function setSolo(v) { S.solo = !!v; }
+
+  function setRoundTime(sec) {
+    S.roundTime = Math.max(30, Math.min(600, Math.round(sec) || ROUND_TIME));
+    S.timeLeft = S.roundTime;
+  }
+
+  function restore(snap) {
+    if (!snap || !snap.g) return false;
+    S.dirt = new Uint8Array(COLS * ROWS);
+    for (var i = 0; i < S.dirt.length; i++) S.dirt[i] = snap.g.charAt(i) === '1' ? 1 : 0;
+    S.emeralds = (snap.e || []).map(function (a) { return { cx: a[0], cy: a[1] }; });
+    S.bags = (snap.b || []).map(function (a) {
+      return { id: a[0], cx: a[4], cy: a[5], x: a[1], y: a[2], falling: a[3] === 1, landY: a[2], owner: -1, gone: false };
+    });
+    S.monsters = (snap.m || []).map(function (a) {
+      return { id: a[0], cx: a[4], cy: a[5], x: a[1], y: a[2], tx: a[1], ty: a[2], moving: false, alive: a[3] === 1 };
+    });
+    S.players = (snap.p || []).map(function (a, n) {
+      var p = mkPlayer(n, Math.floor(a[0]), Math.floor(a[1]));
+      p.x = a[0]; p.y = a[1]; p.cx = Math.floor(a[0]); p.cy = Math.floor(a[1]);
+      p.tx = a[0]; p.ty = a[1]; p.moving = false;
+      p.score = a[2]; p.lives = a[3]; p.alive = a[4] === 1; p.invuln = 0;
+      if (a[6] === 1) p.solo = true;
+      return p;
+    });
+    if (!S.players.length) return false;
+    S.phase = snap.ph || 'playing';
+    S.round = snap.r || 1;
+    S.over = snap.o || null;
+    S.wins = snap.w ? [snap.w[0], snap.w[1]] : [0, 0];
+    S.roundTime = S.timeLeft = snap.tl || ROUND_TIME;
+    S.nextId = 1000;
+    return true;
+  }
+
   window.DIGGER = {
+    setSolo: setSolo,
+    setRoundTime: setRoundTime,
+    restore: restore,
     COLS: COLS, ROWS: ROWS, CELL: CELL, W: W, H: H, PTS: PTS, LIVES: LIVES, ROUND_TIME: ROUND_TIME,
     S: S,
     newLevel: newLevel,
