@@ -12,7 +12,9 @@
   var ROUND_TIME = 150;
 
   var COL = {
-    ink: '#0b1640', ink2: '#12245c', dirt: '#dcbb85', dirtDark: '#c39a5f',
+    ink: '#0b1640', ink2: '#12245c', dirt: '#8a6a38', dirtDark: '#6f5329', dirtLight: '#a3803f',
+    stone: '#7d7a72', stoneDark: '#55524b', stoneLight: '#a7a49a',
+    brick: '#8f3f2c', brickDark: '#6d2d1e', mortar: '#c9b79b',
     paper: '#fffdf5', yellow: '#ffd23f', emerald: '#2ecc71', emeraldDark: '#1f9c55',
     red: '#ff4d3d', redDark: '#c62c1f', sky: '#7cc4ff', blue: '#2f6bff'
   };
@@ -82,6 +84,7 @@
     round: 1,
     wins: [0, 0],
     dirt: new Uint8Array(COLS * ROWS),
+    stone: new Uint8Array(COLS * ROWS),
     emeralds: [],
     bags: [],
     monsters: [],
@@ -96,6 +99,8 @@
   function idx(c, r) { return r * COLS + c; }
   function inB(c, r) { return c >= 0 && c < COLS && r >= 0 && r < ROWS; }
   function isDirt(c, r) { return inB(c, r) && S.dirt[idx(c, r)] === 1; }
+  function isStone(c, r) { return inB(c, r) && S.stone[idx(c, r)] === 1; }
+  function isSolid(c, r) { return isDirt(c, r) || isStone(c, r); }
 
   function dig(c, r, by) {
     if (!inB(c, r)) return;
@@ -151,6 +156,8 @@
     ];
     for (var p = 0; p < pockets.length; p++) S.dirt[idx(pockets[p][0], pockets[p][1])] = 0;
 
+    S.stone = new Uint8Array(COLS * ROWS);
+
     var starts = [{ c: 1, r: 1 }, { c: COLS - 2, r: ROWS - 2 }];
     var used = {};
     used[idx(1, 1)] = 1;
@@ -163,6 +170,17 @@
       return false;
     }
     function free(c, r) { return !used[idx(c, r)] && !nearStart(c, r); }
+
+    for (var sc = 0; sc < COLS; sc++) {
+      for (var sr = 0; sr < ROWS; sr++) {
+        if (nearStart(sc, sr)) continue;
+        if (S.dirt[idx(sc, sr)] === 0) continue;
+        if (Math.random() < 0.16) {
+          S.stone[idx(sc, sr)] = 1;
+          used[idx(sc, sr)] = 1;
+        }
+      }
+    }
 
     function addPair(push) {
       for (var t = 0; t < 400; t++) {
@@ -225,6 +243,7 @@
   function tryStep(p) {
     var c = p.cx + p.dx, r = p.cy + p.dy;
     if (!inB(c, r)) return;
+    if (isStone(c, r)) return;
     if (bagAt(c, r)) return;
     dig(c, r, p.id);
     p.tx = c + .5;
@@ -320,7 +339,7 @@
         if (!inB(nc, nr)) continue;
         var ni = idx(nc, nr);
         if (seen[ni]) continue;
-        if (S.dirt[ni]) continue;
+        if (S.dirt[ni] || S.stone[ni]) continue;
         seen[ni] = 1;
         prev[ni] = cur;
         q.push(ni);
@@ -364,10 +383,10 @@
   function bagTick(b, dt) {
     if (b.gone) return;
     if (!b.falling) {
-      if (isDirt(b.cx, b.cy + 1)) return;
+      if (isSolid(b.cx, b.cy + 1)) return;
       b.falling = true;
       var r = b.cy + 1;
-      while (r + 1 < ROWS && !isDirt(b.cx, r + 1)) r++;
+      while (r + 1 < ROWS && !isSolid(b.cx, r + 1)) r++;
       b.landRow = r;
       b.landY = r + .5;
     }
@@ -452,6 +471,7 @@
     for (var i = 0; i < S.dirt.length; i++) g += S.dirt[i] ? '1' : '0';
     return {
       t: 's', ph: S.phase, r: S.round, g: g,
+      st: (function () { var o = ''; for (var i = 0; i < S.stone.length; i++) o += S.stone[i] ? '1' : '0'; return o; })(),
       e: S.emeralds.map(function (e) { return [e.cx, e.cy]; }),
       b: S.bags.filter(function (b) { return !b.gone; }).map(function (b) {
         return [b.id, +b.x.toFixed(2), +b.y.toFixed(2), b.falling ? 1 : 0, b.cx, b.cy];
@@ -472,6 +492,7 @@
     return {
       phase: 'idle', round: 1, over: null, wins: [0, 0], timeLeft: ROUND_TIME,
       dirt: new Uint8Array(COLS * ROWS),
+      stone: new Uint8Array(COLS * ROWS),
       emeralds: [], bags: [], monsters: [], players: [],
       bagPos: {}, monPos: {}, plyPos: [{ x: 0, y: 0 }, { x: 0, y: 0 }],
       ready: false
@@ -485,6 +506,7 @@
     v.wins = s.w;
     v.timeLeft = s.tl;
     for (var i = 0; i < v.dirt.length; i++) v.dirt[i] = s.g.charCodeAt(i) === 49 ? 1 : 0;
+    if (s.st) for (var si = 0; si < v.stone.length; si++) v.stone[si] = s.st.charCodeAt(si) === 49 ? 1 : 0;
 
     v.emeralds = (s.e || []).map(function (a) { return { cx: a[0], cy: a[1] }; });
 
@@ -520,6 +542,7 @@
     v.wins = [S.wins[0], S.wins[1]];
     v.timeLeft = S.timeLeft;
     v.dirt = S.dirt;
+    v.stone = S.stone;
     v.emeralds = S.emeralds;
     v.bags = S.bags.filter(function (b) { return !b.gone; }).map(function (b) {
       return { id: b.id, x: b.x, y: b.y, falling: b.falling };
@@ -550,26 +573,56 @@
     for (var r = 0; r < ROWS; r++) {
       for (var c = 0; c < COLS; c++) {
         var x = c * CELL, y = r * CELL;
-        if (v.dirt[idx(c, r)]) {
-          ctx.fillStyle = COL.dirt;
+        var h = (c * 73856093 ^ r * 19349663) >>> 0;
+
+        if (v.stone[idx(c, r)]) {
+          ctx.fillStyle = COL.stoneDark;
           ctx.fillRect(x, y, CELL, CELL);
-          ctx.fillStyle = COL.dirtDark;
-          var n = (c * 7 + r * 13) % 3;
-          ctx.fillRect(x + 3 + n * 3, y + 4, 3, 3);
-          ctx.fillRect(x + 15 - n * 3, y + 12, 3, 3);
-          ctx.fillRect(x + 9, y + 18, 3, 3);
+          ctx.fillStyle = COL.stone;
+          ctx.fillRect(x + 2, y + 2, CELL - 4, CELL - 4);
+          ctx.fillStyle = COL.stoneLight;
+          ctx.fillRect(x + 4, y + 4, CELL - 12, 4);
+          ctx.fillRect(x + 4, y + 10, 4, CELL - 16);
+          ctx.fillStyle = COL.stoneDark;
+          ctx.fillRect(x + CELL - 8, y + CELL - 8, 4, 4);
+        } else if (v.dirt[idx(c, r)]) {
+          var brickRow = (r % 7) === 3;
+          if (brickRow) {
+            ctx.fillStyle = COL.mortar;
+            ctx.fillRect(x, y, CELL, CELL);
+            ctx.fillStyle = COL.brick;
+            ctx.fillRect(x + 1, y + 1, CELL - 2, 10);
+            ctx.fillRect(x + 1, y + 13, CELL - 2, 10);
+            ctx.fillStyle = COL.brickDark;
+            ctx.fillRect(x + 1, y + 11, CELL - 2, 2);
+            ctx.fillRect(x + 1, y + 23, CELL - 2, 1);
+          } else {
+            ctx.fillStyle = COL.dirt;
+            ctx.fillRect(x, y, CELL, CELL);
+            var patch = (h % 5);
+            if (patch === 0) {
+              ctx.fillStyle = COL.dirtDark;
+              ctx.fillRect(x, y, CELL, CELL);
+            }
+            for (var d = 0; d < 5; d++) {
+              var hx = ((h >> (d * 3)) % 7) * 3;
+              var hy = ((h >> (d * 3 + 5)) % 7) * 3;
+              ctx.fillStyle = (d % 2 === 0) ? COL.dirtDark : COL.dirtLight;
+              ctx.fillRect(x + hx, y + hy, 3, 3);
+            }
+          }
         } else {
-          ctx.fillStyle = COL.ink;
+          ctx.fillStyle = '#120a04';
           ctx.fillRect(x, y, CELL, CELL);
-          ctx.fillStyle = 'rgba(124,196,255,.06)';
-          ctx.fillRect(x, y, CELL, 2);
+          ctx.fillStyle = 'rgba(0,0,0,.35)';
+          ctx.fillRect(x, y, CELL, 3);
         }
       }
     }
 
     for (i = 0; i < v.emeralds.length; i++) {
       var e = v.emeralds[i];
-      drawSprite(ctx, SPR.emerald, e.cx * CELL, e.cy * CELL, PX, { g: COL.emerald, w: '#bff7d8' });
+      drawSprite(ctx, SPR.emerald, e.cx * CELL, e.cy * CELL, PX, { g: '#ffffff', w: '#bfe0ff' });
     }
 
     for (i = 0; i < v.bags.length; i++) {
@@ -604,13 +657,10 @@
       if (p.invuln && Math.floor(performance.now() / 120) % 2 === 0) continue;
       var px = Math.round((pp.x - .5) * CELL), py = Math.round((pp.y - .5) * CELL);
       drawSprite(ctx, SPR.digger, px, py, PX, {
-        a: i === 0 ? COL.sky : COL.paper,
-        w: COL.paper,
+        a: i === 0 ? COL.yellow : COL.sky,
+        w: '#ffffff',
         k: COL.ink
       });
-      ctx.strokeStyle = i === 0 ? COL.sky : COL.paper;
-      ctx.lineWidth = 2;
-      ctx.strokeRect(px + 1, py + 1, CELL - 2, CELL - 2);
     }
   }
 
@@ -625,6 +675,8 @@
     if (!snap || !snap.g) return false;
     S.dirt = new Uint8Array(COLS * ROWS);
     for (var i = 0; i < S.dirt.length; i++) S.dirt[i] = snap.g.charAt(i) === '1' ? 1 : 0;
+    S.stone = new Uint8Array(COLS * ROWS);
+    if (snap.st) for (var sj = 0; sj < S.stone.length; sj++) S.stone[sj] = snap.st.charAt(sj) === '1' ? 1 : 0;
     S.emeralds = (snap.e || []).map(function (a) { return { cx: a[0], cy: a[1] }; });
     S.bags = (snap.b || []).map(function (a) {
       return { id: a[0], cx: a[4], cy: a[5], x: a[1], y: a[2], falling: a[3] === 1, landY: a[2], owner: -1, gone: false };
