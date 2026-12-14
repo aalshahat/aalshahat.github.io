@@ -175,7 +175,7 @@
       for (var sr = 0; sr < ROWS; sr++) {
         if (nearStart(sc, sr)) continue;
         if (S.dirt[idx(sc, sr)] === 0) continue;
-        if (Math.random() < 0.16) {
+        if (Math.random() < 0.11) {
           S.stone[idx(sc, sr)] = 1;
           used[idx(sc, sr)] = 1;
         }
