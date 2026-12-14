@@ -316,6 +316,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 
 .statusbar {
+  direction: ltr;
   display: flex; align-items: center; justify-content: space-between; gap: 6px;
   background: linear-gradient(180deg, #d8d8cf 0%, #b9b9b0 55%, #8f8f86 100%);
   border-top: 4px solid #6f6f66;
