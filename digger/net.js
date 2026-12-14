@@ -97,6 +97,7 @@ let app, auth, db;
 let uid = null, role = null, myIndex = 0, code = null;
 let connecting = false, waitTimer = null, tickTimer = null, seq = 0;
 let started = false, lost = false;
+let stateUnsub = null, lastStateAt = 0;
 let unsubs = [];
 
 const view = D.createView();
@@ -191,14 +192,7 @@ function fail(msg) {
     onDisconnect(ref(db, roomPath('players/online2'))).set(false);
     onDisconnect(ref(db, roomPath('players/p2'))).remove();
     set(ref(db, roomPath('players/online2')), true).catch(() => {});
-    unsubs.push(onValue(ref(db, roomPath('state')), (sn) => {
-      if (!sn.exists()) return;
-      const val = sn.val();
-      if (!val || !val.g) return;
-      if (!started) beginClient();
-      D.applySnapshot(view, val);
-      if (!game.hidden) { syncHUD(); syncOverlay(); }
-    }));
+    subscribeState();
     unsubs.push(onValue(ref(db, roomPath('players/online1')), (sn) => {
       if (sn.exists() && sn.val() === false && !lost) showOverlayLost();
     }));
@@ -402,18 +396,25 @@ async function joinRoom(wanted) {
   onDisconnect(ref(db, roomPath('players/p2'))).remove();
   set(ref(db, roomPath('players/online2')), true).catch(() => {});
 
-  unsubs.push(onValue(ref(db, roomPath('state')), (s) => {
-    if (!s.exists()) return;
-    const val = s.val();
-    if (!val || !val.g) return;
-    if (!started) beginClient();
-    D.applySnapshot(view, val);
-    if (!game.hidden) { syncHUD(); syncOverlay(); }
-  }));
+  subscribeState();
 
   unsubs.push(onValue(ref(db, roomPath('players/online1')), (s) => {
     if (s.exists() && s.val() === false && !lost) showOverlayLost();
   }));
+}
+
+function subscribeState() {
+  if (!db || !code) return;
+  if (stateUnsub) { try { stateUnsub(); } catch (e) {} }
+  stateUnsub = onValue(ref(db, roomPath('state')), (s) => {
+    if (!s.exists()) return;
+    const val = s.val();
+    if (!val || !val.g) return;
+    lastStateAt = Date.now();
+    if (!started) beginClient();
+    D.applySnapshot(view, val);
+    if (!game.hidden) { syncHUD(); syncOverlay(); }
+  });
 }
 
 function beginClient() {
@@ -586,14 +587,7 @@ btnCancel.addEventListener('click', () => {
     onDisconnect(ref(db, roomPath('players/online2'))).set(false);
     onDisconnect(ref(db, roomPath('players/p2'))).remove();
     set(ref(db, roomPath('players/online2')), true).catch(() => {});
-    unsubs.push(onValue(ref(db, roomPath('state')), (sn) => {
-      if (!sn.exists()) return;
-      const val = sn.val();
-      if (!val || !val.g) return;
-      if (!started) beginClient();
-      D.applySnapshot(view, val);
-      if (!game.hidden) { syncHUD(); syncOverlay(); }
-    }));
+    subscribeState();
     unsubs.push(onValue(ref(db, roomPath('players/online1')), (sn) => {
       if (sn.exists() && sn.val() === false && !lost) showOverlayLost();
     }));
@@ -845,6 +839,11 @@ function loop(t) {
   const dt = lastT ? Math.min(0.06, (t - lastT) / 1000) : 0.016;
   lastT = t;
 
+  if (role === 'client' && started && Date.now() - lastStateAt > 6000) {
+    lastStateAt = Date.now();
+    subscribeState();
+  }
+
   if (!game.hidden && view.ready) {
     if (role === 'host' || role === 'solo') {
       D.update(dt);
@@ -929,14 +928,7 @@ async function tryResume() {
     onDisconnect(ref(db, roomPath('players/online2'))).set(false);
     onDisconnect(ref(db, roomPath('players/p2'))).remove();
     set(ref(db, roomPath('players/online2')), true).catch(() => {});
-    unsubs.push(onValue(ref(db, roomPath('state')), (sn) => {
-      if (!sn.exists()) return;
-      const val = sn.val();
-      if (!val || !val.g) return;
-      if (!started) beginClient();
-      D.applySnapshot(view, val);
-      if (!game.hidden) { syncHUD(); syncOverlay(); }
-    }));
+    subscribeState();
     unsubs.push(onValue(ref(db, roomPath('players/online1')), (sn) => {
       if (sn.exists() && sn.val() === false && !lost) showOverlayLost();
     }));
