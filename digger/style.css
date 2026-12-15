@@ -455,11 +455,18 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* short screens: keep the pad on screen */
 @media (max-height: 700px) {
   .pad {
-    position: fixed; inset-inline-end: 12px; bottom: 10px; z-index: 30;
-    grid-template-columns: repeat(3, 54px); grid-template-rows: repeat(3, 46px);
+    position: fixed; inset-inline-end: 10px; bottom: 8px; z-index: 30;
+    grid-template-columns: repeat(3, 52px); grid-template-rows: repeat(3, 44px);
     margin: 0;
   }
-  .hint { display: none; }
-  .stage { max-height: calc(100svh - 240px); }
-  #cv { max-height: calc(100svh - 240px); width: auto; max-width: 100%; margin: 0 auto; }
+  .hint, .rulebar { display: none; }
+  .pcard { padding: 6px 9px; }
+  .pcard-score { font-size: 24px; }
+  .pcard-wins { display: none; }
+  .hud-round { font-size: 15px; }
+  .hud-clock { font-size: 11px; }
+  .hud-em { font-size: 11px; }
+  .hud-mid { padding: 5px 8px; }
+  .stage { max-height: calc(100svh - 290px); }
+  #cv { max-height: calc(100svh - 290px); width: auto; max-width: 100%; margin: 0 auto; }
 }
