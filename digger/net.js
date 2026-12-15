@@ -412,6 +412,12 @@ function subscribeState() {
     if (!val || !val.g) return;
     lastStateAt = Date.now();
     if (!started) beginClient();
+    if (lost && val.ph === 'playing') {
+      lost = false;
+      overlay.hidden = true;
+      lastOverKey = '';
+      setStatus('متصل', 'on');
+    }
     D.applySnapshot(view, val);
     if (!game.hidden) { syncHUD(); syncOverlay(); }
   });
