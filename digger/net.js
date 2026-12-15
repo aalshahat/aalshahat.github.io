@@ -86,9 +86,9 @@ function tone(freqs, step, type, vol) {
     t += step * 0.85;
   }
 }
-function playWin() { tone([523, 659, 784, 1047], 0.13, 'square', 0.07); }
-function playLose() { tone([392, 330, 262, 196], 0.17, 'triangle', 0.09); }
-function playPick() { tone([880], 0.06, 'square', 0.04); }
+function playWin() { tone([523, 659, 784, 1047], 0.13, 'square', 0.17); }
+function playLose() { tone([392, 330, 262, 196], 0.17, 'triangle', 0.2); }
+function playPick() { tone([880], 0.06, 'square', 0.09); }
 const TICK_MS = 90;
 const HOST_WAIT_MS = 180000;
 const JOIN_WAIT_MS = 20000;
