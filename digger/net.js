@@ -125,91 +125,6 @@ function genCode() {
 function fail(msg) {
   connecting = false;
   clearTimer();
-  async function tryResume() {
-  const saved = loadSession();
-  if (!saved || !saved.code || saved.code.length !== 4) return;
-  try {
-    await ensureAuth();
-  } catch (e) {
-    clearSession();
-    return;
-  }
-  code = saved.code;
-  roundSec = saved.sec || 150;
-  let snap;
-  try {
-    snap = await get(ref(db, roomPath('players')));
-  } catch (e) {
-    clearSession();
-    code = null;
-    return;
-  }
-  const players = snap.exists() ? snap.val() : null;
-  if (!players || !players.p1) {
-    clearSession();
-    code = null;
-    return;
-  }
-
-  if (saved.seat === 'p1' && players.p1 === uid) {
-    role = 'host';
-    myIndex = 0;
-    setStatus('متصل', 'on');
-    lobby.hidden = true;
-    game.hidden = false;
-    overlay.hidden = true;
-    lastOverKey = '';
-    D.setSolo(false);
-    D.setRoundTime(roundSec);
-    const local = loadState(code);
-    if (local) D.restore(local);
-    else { S.wins = [0, 0]; D.newLevel(1); }
-    D.liveView(view);
-    syncHUD();
-    resetHeld();
-    onDisconnect(ref(db, roomPath('players/online1'))).set(false);
-    set(ref(db, roomPath('players/online1')), true).catch(() => {});
-    unsubs.push(onValue(ref(db, roomPath('inputs/p2')), (sn) => {
-      const v = sn.val();
-      if (v) D.setInput(1, v.dx | 0, v.dy | 0);
-    }));
-    unsubs.push(onValue(ref(db, roomPath('players/online2')), (sn) => {
-      if (sn.exists() && sn.val() === false && !lost) showOverlayLost();
-    }));
-    subscribeRematch();
-    if (tickTimer) clearInterval(tickTimer);
-    tickTimer = setInterval(pushState, TICK_MS);
-    pushState();
-    return;
-  }
-
-  if (saved.seat === 'p2' && (!players.p2 || players.p2 === uid)) {
-    if (!players.p2) {
-      try { await set(ref(db, roomPath('players/p2')), uid); } catch (e) {}
-    }
-    role = 'client';
-    myIndex = 1;
-    setStatus('متصل', 'on');
-    lobby.hidden = true;
-    game.hidden = false;
-    overlay.hidden = true;
-    lastOverKey = '';
-    onDisconnect(ref(db, roomPath('players/online2'))).set(false);
-    onDisconnect(ref(db, roomPath('players/p2'))).remove();
-    set(ref(db, roomPath('players/online2')), true).catch(() => {});
-    subscribeState();
-    unsubs.push(onValue(ref(db, roomPath('players/online1')), (sn) => {
-      if (sn.exists() && sn.val() === false && !lost) showOverlayLost();
-    }));
-    return;
-  }
-
-  clearSession();
-  code = null;
-}
-
-setStatus('مش متصل', 'off');
-tryResume();
   showError(msg);
   setLobbyStatus('لسه في الرئيسية. جرّب تاني.');
   lobbyWait.hidden = true;
@@ -236,6 +151,7 @@ async function ensureAuth() {
   app = app || initializeApp(FIREBASE_CONFIG);
   auth = auth || getAuth(app);
   db = db || getDatabase(app);
+  if (auth.authStateReady) { try { await auth.authStateReady(); } catch (e) {} }
   if (!auth.currentUser) {
     const cred = await signInAnonymously(auth);
     uid = cred.user.uid;
@@ -335,7 +251,7 @@ function beginHost() {
   }));
 
   unsubs.push(onValue(ref(db, roomPath('players/online2')), (snap) => {
-    if (snap.exists() && snap.val() === false && !lost) showOverlayLost();
+    handlePeerFlag(snap);
   }));
 
   if (tickTimer) clearInterval(tickTimer);
@@ -400,14 +316,13 @@ async function joinRoom(wanted) {
   saveSession(code, 'p2', roundSec);
   const onDis2 = onDisconnect(ref(db, roomPath('players/online2')));
   onDis2.set(false);
-  onDisconnect(ref(db, roomPath('players/p2'))).remove();
   set(ref(db, roomPath('players/online2')), true).catch(() => {});
 
   subscribeState();
   subscribeRematch();
 
   unsubs.push(onValue(ref(db, roomPath('players/online1')), (s) => {
-    if (s.exists() && s.val() === false && !lost) showOverlayLost();
+    handlePeerFlag(s);
   }));
 }
 
@@ -528,93 +443,9 @@ btnCancel.addEventListener('click', () => {
     try { remove(ref(db, 'rooms/' + code)); } catch (e) {}
   }
   teardown();
+  clearSession();
   lobbyWait.hidden = true;
   lobbyHome.hidden = false;
-  async function tryResume() {
-  const saved = loadSession();
-  if (!saved || !saved.code || saved.code.length !== 4) return;
-  try {
-    await ensureAuth();
-  } catch (e) {
-    clearSession();
-    return;
-  }
-  code = saved.code;
-  roundSec = saved.sec || 150;
-  let snap;
-  try {
-    snap = await get(ref(db, roomPath('players')));
-  } catch (e) {
-    clearSession();
-    code = null;
-    return;
-  }
-  const players = snap.exists() ? snap.val() : null;
-  if (!players || !players.p1) {
-    clearSession();
-    code = null;
-    return;
-  }
-
-  if (saved.seat === 'p1' && players.p1 === uid) {
-    role = 'host';
-    myIndex = 0;
-    setStatus('متصل', 'on');
-    lobby.hidden = true;
-    game.hidden = false;
-    overlay.hidden = true;
-    lastOverKey = '';
-    D.setSolo(false);
-    D.setRoundTime(roundSec);
-    const local = loadState(code);
-    if (local) D.restore(local);
-    else { S.wins = [0, 0]; D.newLevel(1); }
-    D.liveView(view);
-    syncHUD();
-    resetHeld();
-    onDisconnect(ref(db, roomPath('players/online1'))).set(false);
-    set(ref(db, roomPath('players/online1')), true).catch(() => {});
-    unsubs.push(onValue(ref(db, roomPath('inputs/p2')), (sn) => {
-      const v = sn.val();
-      if (v) D.setInput(1, v.dx | 0, v.dy | 0);
-    }));
-    unsubs.push(onValue(ref(db, roomPath('players/online2')), (sn) => {
-      if (sn.exists() && sn.val() === false && !lost) showOverlayLost();
-    }));
-    subscribeRematch();
-    if (tickTimer) clearInterval(tickTimer);
-    tickTimer = setInterval(pushState, TICK_MS);
-    pushState();
-    return;
-  }
-
-  if (saved.seat === 'p2' && (!players.p2 || players.p2 === uid)) {
-    if (!players.p2) {
-      try { await set(ref(db, roomPath('players/p2')), uid); } catch (e) {}
-    }
-    role = 'client';
-    myIndex = 1;
-    setStatus('متصل', 'on');
-    lobby.hidden = true;
-    game.hidden = false;
-    overlay.hidden = true;
-    lastOverKey = '';
-    onDisconnect(ref(db, roomPath('players/online2'))).set(false);
-    onDisconnect(ref(db, roomPath('players/p2'))).remove();
-    set(ref(db, roomPath('players/online2')), true).catch(() => {});
-    subscribeState();
-    unsubs.push(onValue(ref(db, roomPath('players/online1')), (sn) => {
-      if (sn.exists() && sn.val() === false && !lost) showOverlayLost();
-    }));
-    return;
-  }
-
-  clearSession();
-  code = null;
-}
-
-setStatus('مش متصل', 'off');
-tryResume();
   setLobbyStatus('اتلغت الغرفة.');
   clearError();
 });
@@ -845,6 +676,18 @@ function syncHUD() {
   clockEl.classList.toggle('hot', tl <= 20);
 }
 
+function handlePeerFlag(sn) {
+  if (!sn.exists()) return;
+  if (sn.val() === false) { if (!lost) showOverlayLost(); return; }
+  if (!lost) return;
+  lost = false;
+  overlay.hidden = true;
+  lastOverKey = '';
+  setStatus('متصل', 'on');
+  if (role === 'host') pushState();
+  syncHUD();
+}
+
 function showOverlayLost() {
   lost = true;
   overTag.textContent = 'OFFLINE';
@@ -992,7 +835,8 @@ async function tryResume() {
   if (saved.seat === 'p1' && players.p1 === uid) {
     role = 'host';
     myIndex = 0;
-    setStatus('متصل', 'on');
+    setStatus('رجعت للغرفة', 'on');
+    setTimeout(() => { if (!lost) setStatus('متصل', 'on'); }, 2600);
     lobby.hidden = true;
     game.hidden = false;
     overlay.hidden = true;
@@ -1012,7 +856,7 @@ async function tryResume() {
       if (v) D.setInput(1, v.dx | 0, v.dy | 0);
     }));
     unsubs.push(onValue(ref(db, roomPath('players/online2')), (sn) => {
-      if (sn.exists() && sn.val() === false && !lost) showOverlayLost();
+      handlePeerFlag(sn);
     }));
     subscribeRematch();
     if (tickTimer) clearInterval(tickTimer);
@@ -1027,17 +871,17 @@ async function tryResume() {
     }
     role = 'client';
     myIndex = 1;
-    setStatus('متصل', 'on');
+    setStatus('رجعت للغرفة', 'on');
+    setTimeout(() => { if (!lost) setStatus('متصل', 'on'); }, 2600);
     lobby.hidden = true;
     game.hidden = false;
     overlay.hidden = true;
     lastOverKey = '';
     onDisconnect(ref(db, roomPath('players/online2'))).set(false);
-    onDisconnect(ref(db, roomPath('players/p2'))).remove();
     set(ref(db, roomPath('players/online2')), true).catch(() => {});
     subscribeState();
     unsubs.push(onValue(ref(db, roomPath('players/online1')), (sn) => {
-      if (sn.exists() && sn.val() === false && !lost) showOverlayLost();
+      handlePeerFlag(sn);
     }));
     return;
   }
@@ -1079,3 +923,4 @@ tryResume();
   new MutationObserver(fit).observe(g, { attributes: true, attributeFilter: ['hidden'] });
   fit();
 })();
+
