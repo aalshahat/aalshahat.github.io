@@ -479,3 +479,18 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .code-input { width: 100%; flex: 1 1 0; min-width: 0; }
 .status-line, .controls-note, .controls-note p { min-width: 0; overflow-wrap: anywhere; }
 
+
+/* --- overlay must stay reachable on short screens --- */
+.overlay {
+  display: flex; align-items: flex-start; justify-content: center;
+  overflow-y: auto; overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.overlay-card { margin: auto; }
+@media (max-height: 700px) {
+  .overlay { padding: 8px; }
+  .overlay-card { padding: 12px 14px; gap: 7px; }
+  .overlay-card h2 { font-size: 22px; }
+  .overlay-card p { font-size: 13.5px; line-height: 1.6; }
+  .overlay-scores { gap: 18px; }
+}
