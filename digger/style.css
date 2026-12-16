@@ -540,3 +540,6 @@ body.in-game .hint { display: none; }
   body.in-game .pad { position: fixed; inset-inline-end: 12px; bottom: 12px; z-index: 30; }
   body.in-game .stage { align-self: auto; }
 }
+
+/* in-game: keep the cards right above the board */
+body.in-game #game { justify-content: center; gap: 10px; }
