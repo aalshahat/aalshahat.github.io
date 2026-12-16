@@ -1048,3 +1048,34 @@ async function tryResume() {
 
 setStatus('مش متصل', 'off');
 tryResume();
+
+
+/* ---------- fit the board to the screen while playing ---------- */
+(function () {
+  var g = document.getElementById('game');
+  var stage = document.querySelector('.stage');
+  var cv = document.getElementById('cv');
+  var bar = document.querySelector('.statusbar');
+  if (!g || !stage || !cv || !bar) return;
+  function fit() {
+    document.body.classList.toggle('in-game', !g.hidden);
+    if (g.hidden) return;
+    stage.style.flex = '1 1 auto';
+    stage.style.width = '';
+    stage.style.height = '';
+    var aw = stage.clientWidth - 10;
+    var ah = stage.clientHeight - 10 - bar.offsetHeight;
+    if (aw < 60 || ah < 60) return;
+    var k = Math.min(aw / 480, ah / 336);
+    var w = Math.floor(480 * k), h = Math.floor(336 * k);
+    cv.style.width = w + 'px';
+    cv.style.height = h + 'px';
+    stage.style.flex = '0 0 auto';
+    stage.style.width = (w + 10) + 'px';
+    stage.style.height = (h + 10 + bar.offsetHeight) + 'px';
+  }
+  window.addEventListener('resize', fit);
+  window.addEventListener('orientationchange', function () { setTimeout(fit, 120); });
+  new MutationObserver(fit).observe(g, { attributes: true, attributeFilter: ['hidden'] });
+  fit();
+})();
