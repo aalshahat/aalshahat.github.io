@@ -494,3 +494,21 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .overlay-card p { font-size: 13.5px; line-height: 1.6; }
   .overlay-scores { gap: 18px; }
 }
+
+/* ---------- rematch request ---------- */
+.rematch { display: grid; gap: 8px; }
+.rm-pick { display: grid; gap: 8px; }
+.rm-label { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.rm-ask { display: grid; gap: 8px; }
+.rm-ask-text { margin: 0; font-size: 15px; font-weight: 700; color: var(--ink); line-height: 1.7; }
+.rm-actions { display: flex; gap: 8px; }
+.rm-actions .btn { min-height: 46px; font-size: 15px; }
+.rm-status { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.7; }
+
+@media (max-height: 700px) {
+  .rematch { gap: 6px; }
+  .rematch .chip-btn { min-height: 38px; font-size: 10px; }
+  .rm-actions .btn { min-height: 40px; font-size: 14px; }
+  .rm-label { font-size: 11.5px; }
+  .rm-status { font-size: 12px; }
+}
