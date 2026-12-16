@@ -542,4 +542,4 @@ body.in-game .hint { display: none; }
 }
 
 /* in-game: keep the cards right above the board */
-body.in-game #game { justify-content: center; gap: 10px; }
+body.in-game #game { justify-content: flex-start; gap: 10px; }
