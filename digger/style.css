@@ -42,7 +42,7 @@ body {
       #16307d 54%, #16307d 74%,
       #0b1640 74%, #0b1640 100%);
   background-attachment: fixed;
-  overflow-x: hidden;
+  overflow-x: clip;
   overscroll-behavior-y: contain;
   -webkit-font-smoothing: antialiased;
 }
