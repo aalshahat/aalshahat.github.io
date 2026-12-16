@@ -914,7 +914,9 @@ tryResume();
   var bar = document.querySelector('.statusbar');
   if (!g || !stage || !cv || !bar) return;
   function fit() {
-    document.body.classList.toggle('in-game', !g.hidden);
+    const on = !g.hidden;
+    if (on && !document.body.classList.contains('in-game')) window.scrollTo(0, 0);
+    document.body.classList.toggle('in-game', on);
     if (g.hidden) return;
     stage.style.flex = '1 1 auto';
     stage.style.width = '';
