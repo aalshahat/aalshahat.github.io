@@ -543,3 +543,8 @@ body.in-game .hint { display: none; }
 
 /* in-game: keep the cards right above the board */
 body.in-game #game { justify-content: flex-start; gap: 10px; }
+
+/* the room card is first now: keep it narrow and the rules card wide */
+@media (min-width: 861px) {
+  .lobby { grid-template-columns: minmax(0, .85fr) minmax(0, 1.25fr); }
+}
