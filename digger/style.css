@@ -470,3 +470,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .stage { max-height: calc(100svh - 290px); }
   #cv { max-height: calc(100svh - 290px); width: auto; max-width: 100%; margin: 0 auto; }
 }
+
+/* --- overflow fix: stop intrinsic min-content from blowing out the card --- */
+.act { grid-template-columns: minmax(0, 1fr); }
+.act > * { min-width: 0; }
+#lobbyHome, #lobbyWait { min-width: 0; }
+.join-row { min-width: 0; }
+.code-input { width: 100%; flex: 1 1 0; min-width: 0; }
+.status-line, .controls-note, .controls-note p { min-width: 0; overflow-wrap: anywhere; }
+html, body { max-width: 100%; overflow-x: hidden; }
