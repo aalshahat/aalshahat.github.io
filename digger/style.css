@@ -548,3 +548,12 @@ body.in-game #game { justify-content: flex-start; gap: 10px; }
 @media (min-width: 861px) {
   .lobby { grid-template-columns: minmax(0, .85fr) minmax(0, 1.25fr); }
 }
+
+/* ---------- how-to video in the rules card ---------- */
+.howto {
+  display: block; width: 100%; aspect-ratio: 16 / 9;
+  border: 5px solid var(--ink); border-radius: 16px;
+  box-shadow: 6px 6px 0 var(--yellow);
+  background: var(--ink);
+  margin-top: 4px;
+}
