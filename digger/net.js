@@ -29,6 +29,9 @@ const cv = el('cv'), ctx = cv.getContext('2d');
 const overlay = el('overlay'), overTag = el('overTag'), overTitle = el('overTitle');
 const overText = el('overText'), overYou = el('overYou'), overThem = el('overThem');
 const btnNext = el('btnNext'), btnLeave = el('btnLeave');
+const rematchBox = el('rematchBox'), rmPick = el('rmPick'), rmAsk = el('rmAsk');
+const rmDur = el('rmDur'), btnRematch = el('btnRematch'), rmAskText = el('rmAskText');
+const btnAccept = el('btnAccept'), btnDecline = el('btnDecline'), rmStatus = el('rmStatus');
 const youScore = el('youScore'), themScore = el('themScore');
 const youLives = el('youLives'), themLives = el('themLives');
 const youWins = el('youWins'), themWins = el('themWins');
@@ -98,6 +101,7 @@ let uid = null, role = null, myIndex = 0, code = null;
 let connecting = false, waitTimer = null, tickTimer = null, seq = 0;
 let started = false, lost = false;
 let stateUnsub = null, lastStateAt = 0;
+let rematchUnsub = null, rmSec = 150, rmPending = false, rmLast = null;
 let unsubs = [];
 
 const view = D.createView();
@@ -172,6 +176,7 @@ function fail(msg) {
     unsubs.push(onValue(ref(db, roomPath('players/online2')), (sn) => {
       if (sn.exists() && sn.val() === false && !lost) showOverlayLost();
     }));
+    subscribeRematch();
     if (tickTimer) clearInterval(tickTimer);
     tickTimer = setInterval(pushState, TICK_MS);
     pushState();
@@ -321,6 +326,8 @@ function beginHost() {
   resetHeld();
   pushState();
 
+  subscribeRematch();
+
   unsubs.push(onValue(ref(db, roomPath('inputs/p2')), (snap) => {
     const v = snap.val();
     if (!v) return;
@@ -397,6 +404,7 @@ async function joinRoom(wanted) {
   set(ref(db, roomPath('players/online2')), true).catch(() => {});
 
   subscribeState();
+  subscribeRematch();
 
   unsubs.push(onValue(ref(db, roomPath('players/online1')), (s) => {
     if (s.exists() && s.val() === false && !lost) showOverlayLost();
@@ -573,6 +581,7 @@ btnCancel.addEventListener('click', () => {
     unsubs.push(onValue(ref(db, roomPath('players/online2')), (sn) => {
       if (sn.exists() && sn.val() === false && !lost) showOverlayLost();
     }));
+    subscribeRematch();
     if (tickTimer) clearInterval(tickTimer);
     tickTimer = setInterval(pushState, TICK_MS);
     pushState();
@@ -711,6 +720,95 @@ cv.addEventListener('touchend', () => {
   if (held.length) { held = []; commitInput(); }
 }, { passive: true });
 
+/* ---------------- rematch ---------------- */
+function mySeat() { return role === 'host' ? 'p1' : 'p2'; }
+
+function fmtSec(sec) {
+  const n = Math.max(0, sec | 0);
+  return Math.floor(n / 60) + ':' + (n % 60 < 10 ? '0' + (n % 60) : n % 60);
+}
+
+Array.prototype.forEach.call(rmDur.querySelectorAll('.chip-btn'), (b) => {
+  b.addEventListener('click', () => {
+    rmSec = parseInt(b.getAttribute('data-sec'), 10) || 150;
+    Array.prototype.forEach.call(rmDur.querySelectorAll('.chip-btn'), (x) => {
+      x.classList.toggle('on', x === b);
+    });
+  });
+});
+
+function subscribeRematch() {
+  if (!db || !code) return;
+  if (rematchUnsub) { try { rematchUnsub(); } catch (e) {} }
+  rematchUnsub = onValue(ref(db, roomPath('rematch')), (snap) => {
+    const v = snap.exists() ? snap.val() : null;
+    rmLast = v;
+    renderRematch(v);
+    if (!v) return;
+    if (v.status === 'accepted' && role === 'host' && !rmPending) {
+      rmPending = true;
+      D.setRoundTime(v.sec || 150);
+      D.newLevel(S.round + 1);
+      lastOverKey = '';
+      overlay.hidden = true;
+      D.liveView(view);
+      syncHUD();
+      pushState();
+      remove(ref(db, roomPath('rematch'))).catch(() => {});
+      rmPending = false;
+    }
+    if (v.status === 'declined' && v.by === mySeat()) {
+      setTimeout(() => {
+        if (rmLast && rmLast.status === 'declined' && rmLast.by === mySeat()) {
+          remove(ref(db, roomPath('rematch'))).catch(() => {});
+        }
+      }, 4000);
+    }
+  });
+}
+
+function renderRematch(v) {
+  if (role === 'solo') { rematchBox.hidden = true; return; }
+  rematchBox.hidden = false;
+
+  const asked = !!(v && v.status === 'pending' && v.by !== mySeat());
+  const mineAsked = !!(v && v.status === 'pending' && v.by === mySeat());
+  const declined = !!(v && v.status === 'declined');
+
+  rmAsk.hidden = !asked;
+  rmPick.hidden = asked;
+  rmStatus.hidden = true;
+
+  if (asked) {
+    rmAskText.textContent = 'الخصم طلب جولة تانية ' + fmtSec(v.sec || 150) + '. موافق؟';
+  } else if (mineAsked) {
+    rmStatus.hidden = false;
+    rmStatus.textContent = 'طلبت جولة تانية ' + fmtSec(v.sec || 150) + '. مستني رد الخصم...';
+  } else if (declined && v.by === mySeat()) {
+    rmStatus.hidden = false;
+    rmStatus.textContent = 'الخصم رفض الجولة التانية. تقدر تطلب تاني.';
+  } else if (declined) {
+    rmStatus.hidden = false;
+    rmStatus.textContent = 'رفضت الطلب.';
+  }
+}
+
+btnRematch.addEventListener('click', () => {
+  if (role !== 'host' && role !== 'client') return;
+  if (!db || !code) return;
+  set(ref(db, roomPath('rematch')), { by: mySeat(), sec: rmSec, status: 'pending', at: Date.now() }).catch(() => {});
+});
+
+btnAccept.addEventListener('click', () => {
+  if (!db || !code || !rmLast) return;
+  set(ref(db, roomPath('rematch/status')), 'accepted').catch(() => {});
+});
+
+btnDecline.addEventListener('click', () => {
+  if (!db || !code || !rmLast) return;
+  set(ref(db, roomPath('rematch/status')), 'declined').catch(() => {});
+});
+
 /* ---------------- HUD / overlay ---------------- */
 function livesHTML(n) {
   let out = '';
@@ -763,6 +861,7 @@ function showOverlayLost() {
 function syncOverlay() {
   if (view.phase !== 'over' || !view.over) {
     if (overlay.hidden === false && !lost) overlay.hidden = true;
+    rematchBox.hidden = true;
     return;
   }
   const key = view.round + ':' + view.over.winner + ':' + view.over.reason;
@@ -781,6 +880,7 @@ function syncOverlay() {
     overYou.textContent = mine.score;
     overThem.textContent = 0;
     btnNext.hidden = false;
+    rematchBox.hidden = true;
     btnLeave.textContent = 'اطلع للرئيسية';
     overlay.hidden = false;
     if (view.over.reason === 'lives') playLose(); else playWin();
@@ -807,9 +907,9 @@ function syncOverlay() {
   overYou.textContent = mine.score;
   overThem.textContent = theirs.score;
   btnLeave.textContent = 'اطلع للرئيسية';
-  btnNext.hidden = role !== 'host';
-  if (role !== 'host') overText.textContent += ' مستني صاحب الغرفة يبدأ جولة جديدة.';
+  btnNext.hidden = true;
   overlay.hidden = false;
+  renderRematch(rmLast);
   if (w === myIndex) playWin(); else if (w !== -1) playLose();
 }
 
@@ -914,6 +1014,7 @@ async function tryResume() {
     unsubs.push(onValue(ref(db, roomPath('players/online2')), (sn) => {
       if (sn.exists() && sn.val() === false && !lost) showOverlayLost();
     }));
+    subscribeRematch();
     if (tickTimer) clearInterval(tickTimer);
     tickTimer = setInterval(pushState, TICK_MS);
     pushState();
