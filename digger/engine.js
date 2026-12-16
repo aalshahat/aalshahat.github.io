@@ -44,31 +44,47 @@
       'b......b'
     ],
     emerald: [
-      '...gg...',
-      '..gggg..',
-      '.gggwgg.',
-      'gggwwggg',
-      '.gggggg.',
-      '..gggg..',
-      '...gg...',
-      '........'
+      '................',
+      '....tttttttt....',
+      '...twwttttttt...',
+      '..twwwttttttll..',
+      '.ttttttttttttll.',
+      '.mmmmmmmmmmmmll.',
+      '..mmmmmmmmmmll..',
+      '...mmmmmmmmll...',
+      '....mmmmmmll....',
+      '.....mmmmll.....',
+      '......mmll......',
+      '.......dd.......',
+      '................',
+      '................',
+      '................',
+      '................'
     ],
     bag: [
-      '..kkkk..',
-      '.kyyyyk.',
-      'kyyyyyyk',
-      'kyykyyyk',
-      'kyyyyyyk',
-      'kyyyyyyk',
-      '.kyyyyk.',
-      '..kkkk..'
+      '................',
+      '................',
+      '......oooo......',
+      '......obbo......',
+      '.....oobboo.....',
+      '.....obbbbo.....',
+      '....oobkbboo....',
+      '...oobkkkbboo...',
+      '..ooykbkbbbboo..',
+      '..obbbkkkbbbbo..',
+      '..obbbbkbkbbbo..',
+      '..obbbkkkbbbbo..',
+      '..oobbbkbbbboo..',
+      '...ooobbbbooo...',
+      '.....oooooo.....',
+      '................'
     ]
   };
 
   function drawSprite(ctx, rows, px, py, size, map) {
-    for (var r = 0; r < 8; r++) {
+    for (var r = 0; r < rows.length; r++) {
       var line = rows[r];
-      for (var c = 0; c < 8; c++) {
+      for (var c = 0; c < line.length; c++) {
         var ch = line.charAt(c);
         var col = map[ch];
         if (!col) continue;
@@ -244,7 +260,8 @@
     var c = p.cx + p.dx, r = p.cy + p.dy;
     if (!inB(c, r)) return;
     if (isStone(c, r)) return;
-    if (bagAt(c, r)) return;
+    var bagThere = bagAt(c, r);
+    if (bagThere && bagThere.falling) return;
     dig(c, r, p.id);
     p.tx = c + .5;
     p.ty = r + .5;
@@ -383,7 +400,10 @@
   function bagTick(b, dt) {
     if (b.gone) return;
     if (!b.falling) {
-      if (isSolid(b.cx, b.cy + 1)) return;
+      if (isSolid(b.cx, b.cy + 1)) { b.wobble = 0; return; }
+      if (!b.wobble) b.wobble = 0.6;
+      b.wobble -= dt;
+      if (b.wobble > 0) return;
       b.falling = true;
       var r = b.cy + 1;
       while (r + 1 < ROWS && !isSolid(b.cx, r + 1)) r++;
@@ -622,7 +642,8 @@
 
     for (i = 0; i < v.emeralds.length; i++) {
       var e = v.emeralds[i];
-      drawSprite(ctx, SPR.emerald, e.cx * CELL, e.cy * CELL, PX, { g: '#ffffff', w: '#bfe0ff' });
+      drawSprite(ctx, SPR.emerald, e.cx * CELL, e.cy * CELL, PX / 2,
+        { t: '#dff6ff', w: '#ffffff', l: '#8fd4ff', m: '#4aa8f0', d: '#2f6bff' });
     }
 
     for (i = 0; i < v.bags.length; i++) {
@@ -631,8 +652,8 @@
       if (!bp) { bp = { x: b.x, y: b.y }; v.bagPos[b.id] = bp; }
       if (Math.abs(bp.x - b.x) > 3 || Math.abs(bp.y - b.y) > 3) { bp.x = b.x; bp.y = b.y; }
       else { bp.x = lerp(bp.x, b.x, k); bp.y = lerp(bp.y, b.y, k); }
-      drawSprite(ctx, SPR.bag, Math.round((bp.x - .5) * CELL), Math.round((bp.y - .5) * CELL), PX,
-        { k: COL.ink, y: COL.yellow });
+      drawSprite(ctx, SPR.bag, Math.round((bp.x - .5) * CELL), Math.round((bp.y - .5) * CELL), PX / 2,
+        { o: '#6b4a1e', b: '#e6b95e', y: '#f8e3a6', k: '#5b3c10' });
     }
 
     for (i = 0; i < v.monsters.length; i++) {
@@ -719,3 +740,4 @@
     endRound: endRound
   };
 })();
+
