@@ -299,7 +299,7 @@ async function joinRoom(wanted) {
     fail('مفيش غرفة بالكود دا. راجع الكود مع صاحبك وجرّب تاني.');
     return;
   }
-  if (players.p2) {
+  if (players.p2 && players.p2 !== uid) {
     fail('الغرفة دي فيها لاعبين خلاص. اطلب من صاحبك كود غرفة جديدة.');
     return;
   }
@@ -829,6 +829,18 @@ async function tryResume() {
   if (!players || !players.p1) {
     clearSession();
     code = null;
+    setLobbyStatus('الغرفة اللي كنت فيها اتقفلت. اعمل غرفة جديدة أو ادخل بكود.');
+    return;
+  }
+  let peerOn = false;
+  try {
+    const ps = await get(ref(db, roomPath(saved.seat === 'p1' ? 'players/online2' : 'players/online1')));
+    peerOn = ps.exists() && ps.val() !== false;
+  } catch (e) {}
+  if (!peerOn) {
+    clearSession();
+    code = null;
+    setLobbyStatus('الغرفة اللي كنت فيها اتقفلت لأن الخصم خرج. اعمل غرفة جديدة أو ادخل بكود.');
     return;
   }
 
