@@ -138,6 +138,15 @@
     return null;
   }
 
+  function bagBlocked(b, c, r) {
+    if (r >= ROWS) return true;
+    if (isSolid(c, r)) return true;
+    var o = bagAt(c, r);
+    return !!o && o !== b;
+  }
+
+  function bagStable(b) { return bagBlocked(b, b.cx, b.cy + 1); }
+
   function mkPlayer(id, c, r) {
     return {
       id: id, x: c + .5, y: r + .5, cx: c, cy: r, tx: c + .5, ty: r + .5,
@@ -250,7 +259,7 @@
       }
     }
     var b = bagAt(p.cx, p.cy);
-    if (b && !b.falling) {
+    if (b && bagStable(b)) {
       b.gone = true;
       p.score += PTS.bag;
     }
@@ -261,7 +270,7 @@
     if (!inB(c, r)) return;
     if (isStone(c, r)) return;
     var bagThere = bagAt(c, r);
-    if (bagThere && bagThere.falling) return;
+    if (bagThere && !bagStable(bagThere)) return;
     dig(c, r, p.id);
     p.tx = c + .5;
     p.ty = r + .5;
@@ -400,13 +409,13 @@
   function bagTick(b, dt) {
     if (b.gone) return;
     if (!b.falling) {
-      if (isSolid(b.cx, b.cy + 1)) { b.wobble = 0; return; }
+      if (bagStable(b)) { b.wobble = 0; return; }
       if (!b.wobble) b.wobble = 0.6;
       b.wobble -= dt;
       if (b.wobble > 0) return;
       b.falling = true;
       var r = b.cy + 1;
-      while (r + 1 < ROWS && !isSolid(b.cx, r + 1)) r++;
+      while (r + 1 < ROWS && !bagBlocked(b, b.cx, r + 1)) r++;
       b.landRow = r;
       b.landY = r + .5;
     }
