@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Lalezar&family=Press+Start+2P&display=swap">
-<link rel="stylesheet" href="style.css?v=20261216b">
+<link rel="stylesheet" href="style.css?v=20261216c">
 </head>
 <body>
 <div class="sky" aria-hidden="true"><i class="st s1"></i><i class="st s2"></i><i class="st s3"></i><i class="st s4"></i><i class="st s5"></i></div>
@@ -129,6 +129,25 @@
             <div><span class="pixel">YOU</span><b id="overYou">0</b></div>
             <div><span class="pixel">RIVAL</span><b id="overThem">0</b></div>
           </div>
+          <div class="rematch" id="rematchBox" hidden>
+            <div class="rm-pick" id="rmPick">
+              <span class="rm-label">وقت الجولة الجديدة</span>
+              <div class="dur-row" id="rmDur">
+                <button class="chip-btn" data-sec="90" type="button">1:30</button>
+                <button class="chip-btn on" data-sec="150" type="button">2:30</button>
+                <button class="chip-btn" data-sec="240" type="button">4:00</button>
+              </div>
+              <button class="btn btn-primary" id="btnRematch" type="button">جولة تانية</button>
+            </div>
+            <div class="rm-ask" id="rmAsk" hidden>
+              <p class="rm-ask-text" id="rmAskText"></p>
+              <div class="rm-actions">
+                <button class="btn btn-primary" id="btnAccept" type="button">موافق</button>
+                <button class="btn btn-ghost" id="btnDecline" type="button">أرفض</button>
+              </div>
+            </div>
+            <p class="rm-status" id="rmStatus" hidden></p>
+          </div>
           <button class="btn btn-primary" id="btnNext" type="button" hidden>جولة جديدة</button>
           <button class="btn btn-ghost" id="btnLeave" type="button">اطلع للرئيسية</button>
         </div>
@@ -147,7 +166,7 @@
 
 </main>
 
-<script src="engine.js?v=20261215"></script>
-<script type="module" src="net.js?v=20261215"></script>
+<script src="engine.js?v=20261216c"></script>
+<script type="module" src="net.js?v=20261216c"></script>
 </body>
 </html>
