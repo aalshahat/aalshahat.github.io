@@ -1,0 +1,857 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الكشيدة: قواعد استخدام التطويل في الخط العربي</title>
+<meta name="description" content="دليل عملي مبسّط لقواعد الكشيدة (التطويل) في الخط العربي: متى تصح ومتى تخطئ، بأمثلة مرئية، وقواعد النص الرقمي والشعارات.">
+<meta name="theme-color" content="#faf8f3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#141210;
+    --muted:#6d665a;
+    --line:#e4ded1;
+    --bg:#faf8f3;
+    --card:#ffffff;
+    --accent:#c2410c;
+    --ok:#0f6b4f;
+    --no:#a51f16;
+    --ui:'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --demo:'Amiri', 'Noto Naskh Arabic', 'Traditional Arabic', serif;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:var(--ui);font-weight:400;font-size:17px;line-height:1.85;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1000px;margin:0 auto;padding:0 22px}
+
+  /* ---------- hero ---------- */
+  .hero{padding:64px 0 44px;border-bottom:1px solid var(--line)}
+  .kicker{
+    margin:0 0 18px;font-size:.78rem;letter-spacing:.14em;color:var(--muted);
+    font-weight:500;
+  }
+  h1{
+    margin:0 0 18px;font-weight:600;line-height:1.25;
+    font-size:clamp(2rem,5.6vw,3.15rem);letter-spacing:-.01em;
+  }
+  h1 .thin{font-weight:300;color:var(--muted);display:block;font-size:.52em;margin-top:.35em;letter-spacing:0}
+  .lead{margin:0;max-width:62ch;color:#3b352c;font-size:1.03rem;font-weight:300}
+  .lead b{font-weight:600}
+
+  /* ---------- sections ---------- */
+  section{padding:52px 0}
+  section + section{border-top:1px solid var(--line)}
+  .eyebrow{
+    margin:0 0 10px;font-size:.76rem;letter-spacing:.14em;color:var(--muted);font-weight:500;
+  }
+  h2{margin:0 0 14px;font-size:clamp(1.35rem,3.2vw,1.8rem);font-weight:600;line-height:1.4}
+  h3{margin:0 0 6px;font-size:1.02rem;font-weight:600;line-height:1.5}
+  p{margin:0 0 14px}
+  .sub{color:var(--muted);max-width:66ch}
+
+  /* ---------- kashida highlight ---------- */
+  .k{color:var(--accent);font-weight:400}
+  .word{font-family:var(--demo);font-size:clamp(1.6rem,5.2vw,2.5rem);line-height:1.9;white-space:nowrap}
+
+  /* ---------- demo pair ---------- */
+  .demo{
+    display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:26px 0 0;
+  }
+  .cell{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:18px 16px 14px;text-align:center;display:flex;flex-direction:column;
+    align-items:center;gap:8px;min-width:0;
+  }
+  .cell .tag{
+    font-size:.72rem;letter-spacing:.04em;color:var(--muted);font-weight:500;
+    order:-1;
+  }
+  .cell .word{max-width:100%}
+  .cell.ok{border-color:#cfe3da}
+  .cell.no{border-color:#efd3cf}
+  .mark{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:1.35em;height:1.35em;border-radius:50%;font-size:.8rem;font-weight:600;
+    line-height:1;flex:none;
+  }
+  .mark.ok{background:#e7f2ed;color:var(--ok)}
+  .mark.no{background:#fbe9e6;color:var(--no)}
+  .cell-row{display:flex;align-items:center;gap:8px;justify-content:center}
+
+  /* ---------- rules ---------- */
+  .rules{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px}
+  .rule{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 20px 16px;
+  }
+  .rule .num{
+    font-size:.74rem;letter-spacing:.1em;color:var(--muted);font-weight:500;
+    display:block;margin-bottom:8px;
+  }
+  .rule p{margin:0;font-size:.95rem;color:#33302a;font-weight:300}
+  .rule p b{font-weight:600;color:var(--ink)}
+  .rule .mini{
+    margin-top:10px;font-family:var(--demo);font-size:1.5rem;line-height:2;
+    color:#33302a;
+  }
+  .rule.wide{grid-column:1 / -1}
+
+  /* ---------- examples ---------- */
+  .examples{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px}
+  .ex{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px 14px;
+    display:flex;flex-direction:column;
+  }
+  .ex .ex-head{display:flex;align-items:flex-start;gap:9px;margin-bottom:12px}
+  .ex .ex-head h3{margin:0;font-size:.97rem;font-weight:500;line-height:1.55}
+  .ex .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+  .ex .mini-cell{
+    border:1px dashed var(--line);border-radius:10px;padding:14px 8px 10px;text-align:center;
+    display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;background:#fdfcf9;
+  }
+  .ex .mini-cell .word{font-size:clamp(1.35rem,4.4vw,1.9rem)}
+  .ex .mini-cell .lbl{font-size:.68rem;color:var(--muted);letter-spacing:.03em;order:-1}
+  .ex .note{margin:0;font-size:.87rem;color:var(--muted);font-weight:300;line-height:1.75}
+  .ex.wide{grid-column:1 / -1}
+
+  .legend{
+    margin-top:18px;background:#f3efe6;border:1px solid var(--line);border-radius:12px;
+    padding:12px 16px;font-size:.87rem;color:#4a4438;font-weight:300;
+  }
+  .legend .k{font-family:var(--demo);font-size:1.15rem}
+
+  /* ---------- letters table ---------- */
+  .letters{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px}
+  .lcol{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .lcol.ok{border-color:#cfe3da}
+  .lcol.no{border-color:#efd3cf}
+  .lcol h3{display:flex;align-items:center;gap:8px;margin-bottom:14px;font-size:.95rem;font-weight:500}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chips span{
+    font-family:var(--demo);font-size:1.5rem;line-height:1;
+    padding:9px 10px 11px;border:1px solid var(--line);border-radius:9px;background:#fdfcf9;
+    min-width:2.4rem;text-align:center;
+  }
+  .lcol.no .chips span{color:#4a4438}
+  .footnote{margin-top:14px;font-size:.85rem;color:var(--muted);font-weight:300}
+
+  /* ---------- justify comparison ---------- */
+  .just{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px}
+  .just-block{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .just-block .tag{display:block;font-size:.74rem;letter-spacing:.05em;color:var(--muted);margin-bottom:10px;font-weight:500}
+  .para{
+    margin:0;font-family:var(--demo);font-size:1.32rem;line-height:2.15;text-align:justify;
+    color:#241f19;
+  }
+  .para.spaces{word-spacing:1.15em}
+  .just-note{margin-top:14px;font-size:.87rem;color:var(--muted);font-weight:300}
+
+  /* ---------- two-up practical ---------- */
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px}
+  .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+  .box ul{margin:0;padding-inline-start:1.1em}
+  .box li{font-size:.93rem;font-weight:300;color:#33302a;margin-bottom:8px}
+  .box li b{font-weight:600;color:var(--ink)}
+
+  /* ---------- tool ---------- */
+  .tool-box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin-top:26px}
+  .tool-box label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:8px;font-weight:500}
+  .tool-box input{
+    width:100%;font-family:var(--demo);font-size:1.6rem;padding:12px 14px;
+    border:1px solid var(--line);border-radius:10px;background:#fdfcf9;color:var(--ink);
+    direction:rtl;
+  }
+  .tool-box input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .tool-out{
+    margin-top:18px;min-height:3.4em;display:flex;align-items:center;justify-content:center;
+    font-family:var(--demo);font-size:clamp(1.9rem,6vw,2.8rem);line-height:1.8;
+    border-radius:10px;background:#f7f4ec;padding:10px 12px;text-align:center;word-break:break-word;
+  }
+  .tool-meta{margin-top:14px;font-size:.86rem;color:var(--muted);font-weight:300}
+  .tool-meta .chips{margin-top:10px}
+  .tool-meta .chips span{font-size:1.25rem;padding:6px 9px 8px}
+  .hint{margin-top:12px;font-size:.83rem;color:var(--muted);font-weight:300}
+
+  /* ---------- footer ---------- */
+  footer{border-top:1px solid var(--line);padding:30px 0 54px;color:var(--muted);font-size:.84rem;font-weight:300}
+  footer a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
+  footer a:hover{border-bottom-color:var(--ink)}
+
+  /* ---------- when to use ---------- */
+  .box h3{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:1rem}
+  .box.yes{border-color:#cfe3da}
+  .box.no{border-color:#efd3cf}
+
+  /* ---------- checker ---------- */
+  textarea{
+    width:100%;font-family:var(--demo);font-size:1.2rem;line-height:1.95;padding:14px;
+    border:1px solid var(--line);border-radius:10px;background:#fdfcf9;color:var(--ink);
+    resize:vertical;min-height:150px;direction:rtl;
+  }
+  textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .check-actions{display:flex;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap}
+  .check-actions button{
+    font-family:var(--ui);font-size:.85rem;padding:8px 18px;border-radius:999px;
+    border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;font-weight:500;
+  }
+  .check-actions button:hover{border-color:#b9b0a0}
+  .check-actions .hint{margin:0}
+  .out-label{margin:22px 0 8px;font-size:.75rem;letter-spacing:.06em;color:var(--muted);font-weight:500}
+  .rendered{
+    font-family:var(--demo);font-size:1.55rem;line-height:2.15;white-space:pre-wrap;
+    word-break:break-word;background:#f7f4ec;border-radius:10px;padding:16px;min-height:3em;
+  }
+  .rendered .bad{color:#b42318;background:#fdecea;border-radius:3px}
+  .rendered .badword{background:#fdf1ef;border-radius:5px;box-shadow:0 0 0 2px #fdf1ef}
+  .errs{list-style:none;margin:18px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+  .errs li{
+    display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;
+    border:1px solid #f0d6d2;background:#fdf7f6;border-radius:10px;padding:10px 14px;
+  }
+  .errs .wnum{font-size:.72rem;color:#b42318;font-weight:600;letter-spacing:.04em;white-space:nowrap}
+  .errs .wword{font-family:var(--demo);font-size:1.35rem;line-height:1.6}
+  .errs .wtype{font-size:.92rem;font-weight:600;color:#8a1c14}
+  .errs .wwhy{flex-basis:100%;font-size:.85rem;color:var(--muted);font-weight:300;line-height:1.7}
+  .clean{display:flex;align-items:center;gap:10px;margin-top:18px;font-weight:500;color:var(--ok)}
+  .sugg{margin-top:20px}
+  .sugg h4{margin:0 0 10px;font-size:.8rem;color:var(--muted);font-weight:500;letter-spacing:.03em}
+  .sugg ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
+  .sugg li{display:flex;align-items:baseline;gap:9px;font-size:.9rem;color:#33302a;font-weight:300}
+  .sugg .sw{font-family:var(--demo);font-size:1.3rem;color:var(--ink)}
+  .sugg .sl{font-family:var(--demo);font-size:1.3rem;color:var(--accent)}
+
+  @media (max-width:720px){
+    body{font-size:16px}
+    .hero{padding:44px 0 34px}
+    section{padding:40px 0}
+    .rules,.examples,.letters,.just,.two{grid-template-columns:1fr}
+    .ex .pair{grid-template-columns:1fr 1fr}
+    .para{font-size:1.2rem}
+    .para.spaces{word-spacing:.85em}
+    .rendered{font-size:1.3rem}
+  }
+  @media (max-width:400px){
+    .wrap{padding:0 16px}
+    .cell{padding:14px 8px 12px}
+    .ex{padding:16px 14px 12px}
+    .word{font-size:1.5rem}
+    .ex .mini-cell .word{font-size:1.3rem}
+    .para{font-size:1.1rem}
+    .para.spaces{word-spacing:.7em}
+    .chips span{font-size:1.3rem;min-width:2.1rem;padding:8px 8px 10px}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="kicker">الخط العربي · دليل مصغّر</p>
+    <h1>الكشيدة: قواعد الاستخدام
+      <span class="thin">كل قواعد التطويل (ـ) في صفحة واحدة، بأمثلة مرئية</span>
+    </h1>
+    <p class="lead">
+      الكشيدة، أو التطويل، علامة تمدّ الوصلة الأفقية بين حرفين متصلين داخل الكلمة.
+      هي أداة ضبط صغيرة، لكن سوء استخدامها يظهر فورًا. هذه الصفحة تجمع القواعد كاملة،
+      ومع كل قاعدة مثال يوضّح <b>الصح</b> و<b>الغلط</b>.
+    </p>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <p class="eyebrow">٠١ · التعريف</p>
+    <h2>ماذا تفعل الكشيدة</h2>
+    <p class="sub">
+      الكشيدة تطوّل الوصلة الأفقية على السطر بين حرفين متصلين، أفقيًا فقط. لا ترفع الحرف ولا تنزّله،
+      ولا تغيّر حجمه أو شكله، ولا تغيّر ترتيب الحروف أو معنى الكلمة.
+      اسمها في الترميز الموحّد (Unicode) هو <span dir="ltr">U+0640</span>.
+    </p>
+    <div class="demo">
+      <div class="cell">
+        <span class="tag">بدون كشيدة</span>
+        <span class="word">كتاب</span>
+      </div>
+      <div class="cell">
+        <span class="tag">بكشيدة بين الكاف والتاء</span>
+        <span class="word">كت<span class="k">ـــ</span>اب</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="eyebrow">٠٢ · القواعد</p>
+    <h2>عشر قواعد تحكم التطويل</h2>
+    <div class="rules">
+
+      <article class="rule">
+        <span class="num">القاعدة ١</span>
+        <h3>تمدّ الوصلة أفقيًا فقط</h3>
+        <p>الكشيدة تطوّل الوصلة بين حرفين على السطر. ما ترفعش الحرف، ولا تنزّله، ولا تغيّر حجمه أو شكله أو ترتيب الحروف.</p>
+      </article>
+
+      <article class="rule">
+        <span class="num">القاعدة ٢</span>
+        <h3>بين حرفين متصلين فقط</h3>
+        <p>ما ينفعش في آخر الكلمة، وما ينفعش بين حرفين غير متصلين ببعض. لو ما فيهاش حرف قبلها وحرف بعدها متصلين، ما لهاش مكان.</p>
+      </article>
+
+      <article class="rule">
+        <span class="num">القاعدة ٣</span>
+        <h3>الحروف التي يصح التطويل بعدها</h3>
+        <p>هي الحروف التي تتصل بما بعدها:</p>
+        <div class="mini">ب ت ث ج ح خ س ش ص ض ط ظ ع غ ف ق ك ل م ن ه ي</div>
+      </article>
+
+      <article class="rule">
+        <span class="num">القاعدة ٤</span>
+        <h3>الحروف التي لا يصح التطويل بعدها</h3>
+        <p>هي الحروف التي لا تتصل بما بعدها، فالكشيدة بعدها تخرج مقطوعة:</p>
+        <div class="mini">ا د ذ ر ز و ء<br>وأشكال الهمزة: أ إ آ ؤ</div>
+      </article>
+
+      <article class="rule">
+        <span class="num">القاعدة ٥</span>
+        <h3>ممنوع داخل الوصلات الإجبارية</h3>
+        <p>لا تدخل الكشيدة داخل (لا) ولا داخل أي وصلة مركّبة إجبارية. وممنوع في نص المصحف: النص القرآني يُنقل كما هو.</p>
+      </article>
+
+      <article class="rule">
+        <span class="num">القاعدة ٦</span>
+        <h3>واحدة في الكلمة</h3>
+        <p>كشيدة واحدة في الكلمة الواحدة، وليست في كلمتين متتاليتين في السطر نفسه؛ التكرار يلفت النظر إلى الضبط بدل المعنى.</p>
+      </article>
+
+      <article class="rule">
+        <span class="num">القاعدة ٧</span>
+        <h3>الأفضل في وسط الكلمة، وفي الكلمات الطويلة</h3>
+        <p>أفضل موضع في وسط الكلمة لا في أولها، والأفضل في الكلمات الطويلة. الكلمة القصيرة (٢–٣ حروف) تتكسّر إذا طوّلتها.</p>
+      </article>
+
+      <article class="rule">
+        <span class="num">القاعدة ٨</span>
+        <h3>لو احتجت أكثر من واحدة، المشكلة في المسافات</h3>
+        <p>التطويل ليس بديلًا عن ضبط المسافات. لو الكلمة تحتاج كشيدتين، فالمشكلة في مسافات السطر وليس في الكلمة.</p>
+      </article>
+
+      <article class="rule">
+        <span class="num">القاعدة ٩</span>
+        <h3>في النص الرقمي: لا تكتبها بيدك</h3>
+        <p>لا تكتب حرف التطويل (ـ) يدويًا داخل النص. اترك محرك النص أو أداة الضبط تفعل ذلك، واضبط المسافات أولًا.</p>
+      </article>
+
+      <article class="rule">
+        <span class="num">القاعدة ١٠</span>
+        <h3>في اللوجو واللترنج: قرار تصميمي</h3>
+        <p>التطويل في الشعار قرار للموازنة البصرية، بشرط نفس سمك القاعدة والتوازي مع السطر، وليس في كلمة قصيرة ولا في عنوان كبير يُقرأ بسرعة.</p>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="eyebrow">٠٣ · متى نستخدمها</p>
+    <h2>امتى نستخدم الكشيدة، وامتى نبعد عنها</h2>
+    <p class="sub">القواعد تقول إزاي تستخدمها؛ القرار هنا: هل المكان ده محتاجها أصلًا؟</p>
+
+    <div class="two">
+      <div class="box yes">
+        <h3><span class="mark ok">✓</span> نستخدمها</h3>
+        <ul>
+          <li><b>في جستفاي السطر:</b> لما المسافات بين الكلمات لوحدها ما تكفيش، وبدل ما نوسّع المسافات أكتر (اللي بيعمل فراغات قبيحة) بنمدّ الوصلات بكشيدة.</li>
+          <li><b>في ضبط عرض عنوان أو لوجو/لترنج:</b> لموازنة بصرية وللتحكم في الطول من غير تغيير الحروف.</li>
+        </ul>
+      </div>
+      <div class="box no">
+        <h3><span class="mark no">✗</span> ما نستخدمهاش</h3>
+        <ul>
+          <li>لو المسافات كفاية.</li>
+          <li>في نص المصحف.</li>
+          <li>في الكلمات القصيرة.</li>
+          <li>في الواجهات اللي بتتقرأ بسرعة.</li>
+          <li><b>في نص رقمي هيتنسخ أو يتدوّر عليه:</b> حرف التطويل بيكسر البحث الحرفي والنسخ — البحث عن «كتاب» مش هيلاقي «كتـــاب».</li>
+        </ul>
+      </div>
+    </div>
+    <p class="just-note">ولو محتاج أكتر من كشيدة في الكلمة، فالمشكلة في المسافات مش في الكلمة.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="eyebrow">٠٤ · أمثلة عملية</p>
+    <h2>الصح والغلط جنب بعض</h2>
+    <p class="sub">كل مثال مكتوب كنص عربي حقيقي، والتطويل ملوّن حتى يظهر موضعه بالضبط.</p>
+
+    <div class="examples">
+
+      <article class="ex wide">
+        <div class="ex-head">
+          <span class="mark ok">✓</span>
+          <h3>كلمة عادية، ونفسها بكشيدة في وسطها</h3>
+        </div>
+        <div class="pair">
+          <div class="mini-cell"><span class="lbl">بدون كشيدة</span><span class="word">كتاب</span></div>
+          <div class="mini-cell"><span class="lbl">بكشيدة</span><span class="word">كت<span class="k">ـــ</span>اب</span></div>
+        </div>
+        <p class="note">الكشيدة بين الكاف والتاء: الحرفان متصلان، والموضع في وسط الكلمة. الوصلة وحدها هي التي طالت، والحروف كما هي.</p>
+      </article>
+
+      <article class="ex">
+        <div class="ex-head">
+          <span class="mark no">✗</span>
+          <h3>كشيدة في آخر الكلمة</h3>
+        </div>
+        <div class="pair">
+          <div class="mini-cell"><span class="lbl">الصح</span><span class="word">كتاب</span></div>
+          <div class="mini-cell"><span class="lbl">الغلط</span><span class="word">كتاب<span class="k">ـــ</span></span></div>
+        </div>
+        <p class="note">بعد آخر حرف لا يوجد حرف تتمدّ له الكشيدة، فتخرج خطًا زائدًا في الهواء.</p>
+      </article>
+
+      <article class="ex">
+        <div class="ex-head">
+          <span class="mark no">✗</span>
+          <h3>كشيدة بعد حرف غير متصل</h3>
+        </div>
+        <div class="pair">
+          <div class="mini-cell"><span class="lbl">الصح</span><span class="word">دار</span></div>
+          <div class="mini-cell"><span class="lbl">الغلط</span><span class="word">دا<span class="k">ـــ</span>ر</span></div>
+        </div>
+        <p class="note">الدال لا تتصل بما بعدها، فالكشيدة تظهر مقطوعة عن الراء.</p>
+      </article>
+
+      <article class="ex">
+        <div class="ex-head">
+          <span class="mark no">✗</span>
+          <h3>كشيدة داخل (لا)</h3>
+        </div>
+        <div class="pair">
+          <div class="mini-cell"><span class="lbl">الصح</span><span class="word">لا</span></div>
+          <div class="mini-cell"><span class="lbl">الغلط</span><span class="word">ل<span class="k">ــ</span>ا</span></div>
+        </div>
+        <p class="note">اللام والألف وصلة إجبارية واحدة، ولا يصح إدخال كشيدة بينهما.</p>
+      </article>
+
+      <article class="ex">
+        <div class="ex-head">
+          <span class="mark no">✗</span>
+          <h3>كشيدتان في كلمة قصيرة</h3>
+        </div>
+        <div class="pair">
+          <div class="mini-cell"><span class="lbl">الصح</span><span class="word">كت<span class="k">ـــ</span>اب</span></div>
+          <div class="mini-cell"><span class="lbl">الغلط</span><span class="word">ك<span class="k">ـــ</span>ت<span class="k">ـــ</span>اب</span></div>
+        </div>
+        <p class="note">الكلمة ثلاث حروف؛ كشيدتان تتكسّرها وتجعلها تبدو غير طبيعية.</p>
+      </article>
+
+      <article class="ex wide">
+        <div class="ex-head">
+          <span class="mark ok">✓</span>
+          <h3>كشيدة واحدة في كلمة طويلة</h3>
+        </div>
+        <div class="pair">
+          <div class="mini-cell"><span class="lbl">بدون كشيدة</span><span class="word">الاستخدام</span></div>
+          <div class="mini-cell"><span class="lbl">بكشيدة</span><span class="word">الاستخ<span class="k">ـــ</span>دام</span></div>
+        </div>
+        <p class="note">في كلمة طويلة، كشيدة واحدة في الوسط تظبط وزن الكلمة داخل السطر بدون أن تُلحظ.</p>
+      </article>
+
+      <article class="ex wide">
+        <div class="ex-head">
+          <span class="mark no">✗</span>
+          <h3>كشيدتان في كلمتين متتاليتين</h3>
+        </div>
+        <div class="pair">
+          <div class="mini-cell"><span class="lbl">الصح</span><span class="word">كتاب وقلم</span></div>
+          <div class="mini-cell"><span class="lbl">الغلط</span><span class="word">كت<span class="k">ـــ</span>اب وقل<span class="k">ـــ</span>م</span></div>
+        </div>
+        <p class="note">التكرار في نفس السطر يجعل الضبط هو ما يُرى، لا الكلام.</p>
+      </article>
+
+    </div>
+
+    <div class="legend">
+      <span class="k">ـــ</span> الحرف الملوّن هو التطويل (<span dir="ltr">U+0640</span>)، مكتوب هنا يدويًا
+      <b>للتوضيح فقط</b>. في العمل الحقيقي لا تكتبه بيدك داخل النص.
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="eyebrow">٠٥ · جدول الحروف</p>
+    <h2>أي حرف يقبل التطويل بعده</h2>
+    <p class="sub">القاعدة واحدة: التطويل يصح بعد أي حرف يتصل بما بعده، ولا يصح بعد حرف لا يتصل.</p>
+
+    <div class="letters">
+      <div class="lcol ok">
+        <h3><span class="mark ok">✓</span> يقبل التطويل بعده</h3>
+        <div class="chips">
+          <span>ب</span><span>ت</span><span>ث</span><span>ج</span><span>ح</span><span>خ</span>
+          <span>س</span><span>ش</span><span>ص</span><span>ض</span><span>ط</span><span>ظ</span>
+          <span>ع</span><span>غ</span><span>ف</span><span>ق</span><span>ك</span><span>ل</span>
+          <span>م</span><span>ن</span><span>ه</span><span>ي</span>
+        </div>
+      </div>
+      <div class="lcol no">
+        <h3><span class="mark no">✗</span> لا يقبل التطويل بعده</h3>
+        <div class="chips">
+          <span>ا</span><span>د</span><span>ذ</span><span>ر</span><span>ز</span><span>و</span>
+          <span>ء</span><span>أ</span><span>إ</span><span>آ</span><span>ؤ</span>
+        </div>
+        <p class="footnote">وللدقة: التاء المربوطة (ة) والألف المقصورة (ى) لا تتصلان بما بعدهما كذلك.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="eyebrow">٠٦ · ضبط السطر</p>
+    <h2>الجستفاي: المسافات مقابل الكشيدة</h2>
+    <p class="sub">نفس الجملة مرتين. الأولى ضُبطت بمسافات واسعة، والثانية بكشيدة موزّعة داخل الكلمات.</p>
+
+    <div class="just">
+      <div class="just-block">
+        <span class="tag">بمسافات واسعة ✗</span>
+        <p class="para spaces">الكشيدة توزّع الفراغ داخل الكلمة بدل ما توزّعه بين الكلمات، فتبقى المسافات منتظمة والسطر متوازن.</p>
+      </div>
+      <div class="just-block">
+        <span class="tag">بكشيدة موزّعة ✓</span>
+        <p class="para">الكش<span class="k">ـــ</span>يدة توزّع الف<span class="k">ـــ</span>راغ داخل الكلم<span class="k">ـــ</span>ة بدل ما توزّعه بين الكلم<span class="k">ـــ</span>ات، فتبقى المسافات منتظم<span class="k">ـــ</span>ة والسطر متوازن.</p>
+      </div>
+    </div>
+    <p class="just-note">
+      في الأولانية العين تقفز بين الكلمات لأن الفراغ كله في المسافات. في التانية الفراغ موزّع داخل الكلمات،
+      فالمسافات بين الكلمات تبقى ثابتة والسطر يبان متوازن.
+    </p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="eyebrow">٠٧ · الاستخدام العملي</p>
+    <h2>في النص الرقمي، وفي الشعار</h2>
+
+    <div class="two">
+      <div class="box">
+        <h3>في النص الرقمي</h3>
+        <ul>
+          <li><b>لا تكتب <span dir="ltr">U+0640</span> يدويًا</b> في المحتوى: البحث والنسخ والمحررات ستراه حرفًا زائدًا.</li>
+          <li>اضبط <b>المسافات أولًا</b>، ثم استخدم أدوات الضبط العربية في برامج التصميم (كشيدة التسطير في InDesign أو Illustrator).</li>
+          <li>على الويب، المتصفحات لا تضيف كشيدة تلقائيًا؛ الضبط يكون بالمسافات أو بخط مصمّم لذلك.</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>في اللوجو واللترنج</h3>
+        <ul>
+          <li>التطويل هنا <b>قرار تصميمي</b> للموازنة البصرية، لا قاعدة تلقائية.</li>
+          <li>شرطه: <b>نفس سمك القاعدة</b>، وتوازٍ مع السطر، ووصلة نظيفة بدون كسر.</li>
+          <li>لا في كلمة قصيرة، ولا في عنوان كبير يُقرأ بسرعة، ولا لملء فراغ عشوائي.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="eyebrow">٠٨ · صندوق التصحيح</p>
+    <h2>الصق نص، وشوف أخطاء الكشيدة</h2>
+    <p class="sub">الأداة تفحص حرف التطويل (<span dir="ltr">U+0640</span>) في النص، وتحدّده بالأحمر على النص نفسه، وتكتب سبب كل خطأ ورقم الكلمة.</p>
+
+    <div class="tool-box">
+      <label for="checkInput">النص</label>
+      <textarea id="checkInput" dir="rtl" rows="5" spellcheck="false" autocomplete="off">الكشـــيدة في وسط الكلمة صح، لكن كتابـــ وداـــر غلط.</textarea>
+      <div class="check-actions">
+        <button id="clearBtn" type="button">امسح</button>
+        <p class="hint" id="checkHint">الفحص يشتغل تلقائي مع الكتابة.</p>
+      </div>
+      <p class="out-label">النص مع تحديد الأخطاء</p>
+      <div class="rendered" id="rendered" dir="rtl"></div>
+      <div id="result"></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    صفحة توضيحية عن الكشيدة في الخط العربي · ديسمبر ٢٠٢٦ ·
+    <a href="https://aalshahat.github.io/">aalshahat.github.io</a>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var NON_JOIN = 'ادذرزوءأإآؤةى';
+  var TATWEEL = '\u0640';
+  var ALEF = 'اأإآ';
+  var AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+
+  var input = document.getElementById('checkInput');
+  var rendered = document.getElementById('rendered');
+  var result = document.getElementById('result');
+  var clearBtn = document.getElementById('clearBtn');
+
+  function arNum(n){
+    return String(n).replace(/\d/g, function(d){ return AR_DIGITS[+d]; });
+  }
+
+  function isLetter(ch){
+    if (!ch) return false;
+    var c = ch.codePointAt(0);
+    if (c === 0x0640) return false;
+    return (c >= 0x0621 && c <= 0x063A) || (c >= 0x0641 && c <= 0x064A);
+  }
+
+  function isTat(ch){ return ch === TATWEEL; }
+
+  function runsOf(chars){
+    var runs = [], i = 0;
+    while (i < chars.length){
+      if (isTat(chars[i])){
+        var s = i;
+        while (i < chars.length && isTat(chars[i])) i++;
+        runs.push({start: s, end: i - 1});
+      } else {
+        i++;
+      }
+    }
+    return runs;
+  }
+
+  function analyzeWord(chars){
+    var runs = runsOf(chars);
+    var errs = [], bad = {};
+
+    runs.forEach(function(r){
+      var prev = null, next = null, j, k;
+      for (j = r.start - 1; j >= 0; j--){ if (!isTat(chars[j])){ prev = chars[j]; break; } }
+      for (k = r.end + 1; k < chars.length; k++){ if (!isTat(chars[k])){ next = chars[k]; break; } }
+
+      var type = null, reason = '';
+      if (!isLetter(prev)){
+        type = 'كشيدة في أول الكلمة';
+        reason = 'قبلها مفيش حرف، فمفيش وصلة تتمدّ.';
+      } else if (!isLetter(next)){
+        type = 'كشيدة في آخر الكلمة';
+        reason = 'بعدها مفيش حرف، فالكشيدة بتطلع في الهوا.';
+      } else if (NON_JOIN.indexOf(prev) !== -1){
+        type = 'كشيدة بعد حرف لا يتصل';
+        reason = 'الحرف «' + prev + '» لا يتصل بما بعده، فالوصلة مقطوعة.';
+      } else if (prev === 'ل' && ALEF.indexOf(next) !== -1){
+        type = 'كشيدة داخل (لا)';
+        reason = 'اللام والألف وصلة إجبارية واحدة، ما ينفعش كشيدة بينهم.';
+      } else if (next === 'ء'){
+        type = 'كشيدة قبل همزة مفردة';
+        reason = 'الهمزة المفردة لا تتصل بما قبلها، فالوصلة مقطوعة.';
+      }
+
+      if (type){
+        errs.push({type: type, reason: reason});
+        for (var m = r.start; m <= r.end; m++) bad[m] = true;
+      }
+    });
+
+    if (runs.length > 1){
+      errs.push({
+        type: 'أكتر من كشيدة في نفس الكلمة',
+        reason: 'كشيدة واحدة تكفي؛ التكرار بيكسّر الكلمة.'
+      });
+      runs.forEach(function(r){
+        for (var m = r.start; m <= r.end; m++) bad[m] = true;
+      });
+    }
+
+    return {errs: errs, runs: runs, bad: bad};
+  }
+
+  function validSpots(chars){
+    var out = [];
+    for (var i = 0; i < chars.length - 1; i++){
+      var c = chars[i], n = chars[i + 1];
+      if (!isLetter(c) || NON_JOIN.indexOf(c) !== -1) continue;
+      if (!isLetter(n)) continue;
+      if (c === 'ل' && ALEF.indexOf(n) !== -1) continue;
+      out.push(i);
+    }
+    return out;
+  }
+
+  function suggestions(words){
+    var picks = [];
+    words.forEach(function(w){
+      if (w.runs.length) return;
+      var letters = w.chars.filter(isLetter).length;
+      if (letters < 4) return;
+      var spots = validSpots(w.chars);
+      if (!spots.length) return;
+      var mid = (w.chars.length - 1) / 2, best = spots[0], bd = Infinity;
+      spots.forEach(function(sp){
+        var d = Math.abs(sp - mid);
+        if (d < bd){ bd = d; best = sp; }
+      });
+      picks.push({w: w, at: best});
+    });
+    if (!picks.length) return;
+    picks = picks.slice(0, 4);
+
+    var box = document.createElement('div');
+    box.className = 'sugg';
+    var h = document.createElement('h4');
+    h.textContent = 'أماكن مناسبة لو حبيت تضيف تطويل (موضع واحد في كل كلمة)';
+    box.appendChild(h);
+
+    var ul = document.createElement('ul');
+    picks.forEach(function(p){
+      var li = document.createElement('li');
+      var sw = document.createElement('span');
+      sw.className = 'sw';
+      sw.textContent = '«' + p.w.text + '»';
+      var sl = document.createElement('span');
+      sl.className = 'sl';
+      sl.textContent = 'بعد «' + p.w.chars[p.at] + '»';
+      var note = document.createElement('span');
+      note.textContent = '— كلمة ' + arNum(p.w.no);
+      li.appendChild(sw);
+      li.appendChild(sl);
+      li.appendChild(note);
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+    result.appendChild(box);
+  }
+
+  function run(){
+    var text = input.value;
+    rendered.textContent = '';
+    result.textContent = '';
+
+    if (!text.trim()){
+      var p = document.createElement('p');
+      p.className = 'hint';
+      p.textContent = 'اكتب أو الصق نص عربي، والفحص هيشتغل لوحده.';
+      result.appendChild(p);
+      return;
+    }
+
+    var tokens = text.split(/(\s+)/);
+    var words = [];
+    tokens.forEach(function(t, ti){
+      if (!t || /^\s+$/.test(t)) return;
+      words.push({text: t, chars: Array.from(t), tokenIndex: ti, no: words.length + 1});
+    });
+
+    words.forEach(function(w){
+      var a = analyzeWord(w.chars);
+      w.errs = a.errs;
+      w.runs = a.runs;
+      w.bad = a.bad;
+      w.wordLevel = false;
+    });
+
+    for (var i = 1; i < words.length; i++){
+      var prev = words[i - 1], cur = words[i];
+      if (prev.runs.length && cur.runs.length){
+        cur.errs.push({
+          type: 'كشيدتان في كلمتين متجاورتين',
+          reason: 'الكلمة اللي قبلها فيها كشيدة كمان؛ التكرار في السطر بيلفت النظر عن الكلام.'
+        });
+        cur.wordLevel = true;
+        prev.wordLevel = true;
+      }
+    }
+
+    tokens.forEach(function(t, ti){
+      var w = null;
+      for (var k = 0; k < words.length; k++){
+        if (words[k].tokenIndex === ti){ w = words[k]; break; }
+      }
+      if (!w){
+        rendered.appendChild(document.createTextNode(t));
+        return;
+      }
+      var wrap = document.createElement('span');
+      if (w.wordLevel) wrap.className = 'badword';
+      w.chars.forEach(function(ch, ci){
+        if (w.bad[ci]){
+          var s = document.createElement('span');
+          s.className = 'bad';
+          s.textContent = ch;
+          wrap.appendChild(s);
+        } else {
+          wrap.appendChild(document.createTextNode(ch));
+        }
+      });
+      rendered.appendChild(wrap);
+    });
+
+    var errWords = words.filter(function(w){ return w.errs.length; });
+
+    if (!errWords.length){
+      var clean = document.createElement('div');
+      clean.className = 'clean';
+      var mk = document.createElement('span');
+      mk.className = 'mark ok';
+      mk.textContent = '✓';
+      clean.appendChild(mk);
+      clean.appendChild(document.createTextNode('مفيش أخطاء في التطويل.'));
+      result.appendChild(clean);
+      suggestions(words);
+      return;
+    }
+
+    var ul = document.createElement('ul');
+    ul.className = 'errs';
+    errWords.forEach(function(w){
+      w.errs.forEach(function(e){
+        var li = document.createElement('li');
+        var n = document.createElement('span');
+        n.className = 'wnum';
+        n.textContent = 'كلمة ' + arNum(w.no);
+        var ww = document.createElement('span');
+        ww.className = 'wword';
+        ww.textContent = w.text;
+        var ty = document.createElement('span');
+        ty.className = 'wtype';
+        ty.textContent = e.type;
+        var wh = document.createElement('span');
+        wh.className = 'wwhy';
+        wh.textContent = e.reason;
+        li.appendChild(n);
+        li.appendChild(ww);
+        li.appendChild(ty);
+        li.appendChild(wh);
+        ul.appendChild(li);
+      });
+    });
+    result.appendChild(ul);
+  }
+
+  var timer = null;
+  input.addEventListener('input', function(){
+    clearTimeout(timer);
+    timer = setTimeout(run, 180);
+  });
+  clearBtn.addEventListener('click', function(){
+    input.value = '';
+    input.focus();
+    run();
+  });
+
+  run();
+})();
+</script>
+</body>
+</html>
