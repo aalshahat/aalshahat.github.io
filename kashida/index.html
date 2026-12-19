@@ -254,7 +254,7 @@
   <div class="wrap">
     <p class="kicker">الخط العربي · دليل مصغّر</p>
     <h1>الكشيدة: قواعد الاستخدام
-      <span class="thin">كل قواعد التطويل (ـ) في صفحة واحدة، بأمثلة مرئية</span>
+      <span class="thin">كل قواعد التطويل في صفحة واحدة، بأمثلة مرئية</span>
     </h1>
     <p class="lead">
       الكشيدة، أو التطويل، علامة تمدّ الوصلة الأفقية بين حرفين متصلين داخل الكلمة.
@@ -266,7 +266,27 @@
 
 <section>
   <div class="wrap">
-    <p class="eyebrow">٠١ · التعريف</p>
+    <p class="eyebrow">٠١ · صندوق التصحيح</p>
+    <h2>الصق نص، وشوف أخطاء الكشيدة</h2>
+    <p class="sub">الأداة تفحص حرف التطويل (<span dir="ltr">U+0640</span>) في النص، وتحدّده بالأحمر على النص نفسه، وتكتب سبب كل خطأ ورقم الكلمة.</p>
+
+    <div class="tool-box">
+      <label for="checkInput">النص</label>
+      <textarea id="checkInput" dir="rtl" rows="5" spellcheck="false" autocomplete="off">الكشـــيدة في وسط الكلمة صح، لكن كتابـــ وداـــر غلط.</textarea>
+      <div class="check-actions">
+        <button id="clearBtn" type="button">امسح</button>
+        <p class="hint" id="checkHint">الفحص يشتغل تلقائي مع الكتابة.</p>
+      </div>
+      <p class="out-label">النص مع تحديد الأخطاء</p>
+      <div class="rendered" id="rendered" dir="rtl"></div>
+      <div id="result"></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="eyebrow">٠٢ · التعريف</p>
     <h2>ماذا تفعل الكشيدة</h2>
     <p class="sub">
       الكشيدة تطوّل الوصلة الأفقية على السطر بين حرفين متصلين، أفقيًا فقط. لا ترفع الحرف ولا تنزّله،
@@ -288,7 +308,7 @@
 
 <section>
   <div class="wrap">
-    <p class="eyebrow">٠٢ · القواعد</p>
+    <p class="eyebrow">٠٣ · القواعد</p>
     <h2>عشر قواعد تحكم التطويل</h2>
     <div class="rules">
 
@@ -360,7 +380,7 @@
 
 <section>
   <div class="wrap">
-    <p class="eyebrow">٠٣ · متى نستخدمها</p>
+    <p class="eyebrow">٠٤ · متى نستخدمها</p>
     <h2>امتى نستخدم الكشيدة، وامتى نبعد عنها</h2>
     <p class="sub">القواعد تقول إزاي تستخدمها؛ القرار هنا: هل المكان ده محتاجها أصلًا؟</p>
 
@@ -389,7 +409,7 @@
 
 <section>
   <div class="wrap">
-    <p class="eyebrow">٠٤ · أمثلة عملية</p>
+    <p class="eyebrow">٠٥ · أمثلة عملية</p>
     <h2>الصح والغلط جنب بعض</h2>
     <p class="sub">كل مثال مكتوب كنص عربي حقيقي، والتطويل ملوّن حتى يظهر موضعه بالضبط.</p>
 
@@ -490,7 +510,7 @@
 
 <section>
   <div class="wrap">
-    <p class="eyebrow">٠٥ · جدول الحروف</p>
+    <p class="eyebrow">٠٦ · جدول الحروف</p>
     <h2>أي حرف يقبل التطويل بعده</h2>
     <p class="sub">القاعدة واحدة: التطويل يصح بعد أي حرف يتصل بما بعده، ولا يصح بعد حرف لا يتصل.</p>
 
@@ -518,7 +538,7 @@
 
 <section>
   <div class="wrap">
-    <p class="eyebrow">٠٦ · ضبط السطر</p>
+    <p class="eyebrow">٠٧ · ضبط السطر</p>
     <h2>الجستفاي: المسافات مقابل الكشيدة</h2>
     <p class="sub">نفس الجملة مرتين. الأولى ضُبطت بمسافات واسعة، والثانية بكشيدة موزّعة داخل الكلمات.</p>
 
@@ -541,7 +561,7 @@
 
 <section>
   <div class="wrap">
-    <p class="eyebrow">٠٧ · الاستخدام العملي</p>
+    <p class="eyebrow">٠٨ · الاستخدام العملي</p>
     <h2>في النص الرقمي، وفي الشعار</h2>
 
     <div class="two">
@@ -561,26 +581,6 @@
           <li>لا في كلمة قصيرة، ولا في عنوان كبير يُقرأ بسرعة، ولا لملء فراغ عشوائي.</li>
         </ul>
       </div>
-    </div>
-  </div>
-</section>
-
-<section>
-  <div class="wrap">
-    <p class="eyebrow">٠٨ · صندوق التصحيح</p>
-    <h2>الصق نص، وشوف أخطاء الكشيدة</h2>
-    <p class="sub">الأداة تفحص حرف التطويل (<span dir="ltr">U+0640</span>) في النص، وتحدّده بالأحمر على النص نفسه، وتكتب سبب كل خطأ ورقم الكلمة.</p>
-
-    <div class="tool-box">
-      <label for="checkInput">النص</label>
-      <textarea id="checkInput" dir="rtl" rows="5" spellcheck="false" autocomplete="off">الكشـــيدة في وسط الكلمة صح، لكن كتابـــ وداـــر غلط.</textarea>
-      <div class="check-actions">
-        <button id="clearBtn" type="button">امسح</button>
-        <p class="hint" id="checkHint">الفحص يشتغل تلقائي مع الكتابة.</p>
-      </div>
-      <p class="out-label">النص مع تحديد الأخطاء</p>
-      <div class="rendered" id="rendered" dir="rtl"></div>
-      <div id="result"></div>
     </div>
   </div>
 </section>
