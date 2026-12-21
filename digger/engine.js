@@ -198,11 +198,16 @@
 
     for (var sc = 0; sc < COLS; sc++) {
       for (var sr = 0; sr < ROWS; sr++) {
-        if (nearStart(sc, sr)) continue;
-        if (S.dirt[idx(sc, sr)] === 0) continue;
+        var mc3 = COLS - 1 - sc, mr3 = ROWS - 1 - sr;
+        if (sc > mc3 || (sc === mc3 && sr > mr3)) continue;
+        if (nearStart(sc, sr) || nearStart(mc3, mr3)) continue;
+        if (S.dirt[idx(sc, sr)] === 0 || S.dirt[idx(mc3, mr3)] === 0) continue;
+        if (S.stone[idx(sc, sr)] || S.stone[idx(mc3, mr3)]) continue;
         if (Math.random() < 0.11) {
           S.stone[idx(sc, sr)] = 1;
           used[idx(sc, sr)] = 1;
+          S.stone[idx(mc3, mr3)] = 1;
+          used[idx(mc3, mr3)] = 1;
         }
       }
     }
@@ -266,7 +271,9 @@
   }
 
   function tryStep(p) {
-    var c = p.cx + p.dx, r = p.cy + p.dy;
+    var dx = p.dx | 0, dy = p.dy | 0;
+    if (dx < -1 || dx > 1 || dy < -1 || dy > 1 || Math.abs(dx) + Math.abs(dy) > 1) { p.dx = 0; p.dy = 0; return; }
+    var c = p.cx + dx, r = p.cy + dy;
     if (!inB(c, r)) return;
     if (isStone(c, r)) return;
     var bagThere = bagAt(c, r);
@@ -410,7 +417,7 @@
     if (b.gone) return;
     if (!b.falling) {
       if (bagStable(b)) { b.wobble = 0; return; }
-      if (!b.wobble) b.wobble = 0.6;
+      if (b.wobble == null) b.wobble = 0.6;
       b.wobble -= dt;
       if (b.wobble > 0) return;
       b.falling = true;
@@ -439,7 +446,6 @@
     if (b.y >= b.landY - 1e-6) {
       b.y = b.landY;
       b.cy = b.landRow;
-      b.cx = b.cx;
       b.falling = false;
     }
   }
@@ -490,6 +496,8 @@
   function setInput(pid, dx, dy) {
     var p = S.players[pid];
     if (!p) return;
+    dx = dx | 0; dy = dy | 0;
+    if (dx < -1 || dx > 1 || dy < -1 || dy > 1 || Math.abs(dx) + Math.abs(dy) > 1) { dx = 0; dy = 0; }
     p.dx = dx;
     p.dy = dy;
   }
@@ -652,7 +660,7 @@
     for (i = 0; i < v.emeralds.length; i++) {
       var e = v.emeralds[i];
       drawSprite(ctx, SPR.emerald, e.cx * CELL, e.cy * CELL, PX / 2,
-        { t: '#dff6ff', w: '#ffffff', l: '#8fd4ff', m: '#4aa8f0', d: '#2f6bff' });
+        { t: '#eafff2', w: '#ffffff', l: '#8ff0b8', m: '#2ecc71', d: '#1f9c55' });
     }
 
     for (i = 0; i < v.bags.length; i++) {
@@ -727,7 +735,7 @@
     S.round = snap.r || 1;
     S.over = snap.o || null;
     S.wins = snap.w ? [snap.w[0], snap.w[1]] : [0, 0];
-    S.roundTime = S.timeLeft = snap.tl || ROUND_TIME;
+    S.timeLeft = (typeof snap.tl === 'number' && snap.tl > 0) ? snap.tl : ROUND_TIME;
     S.nextId = 1000;
     return true;
   }
@@ -749,4 +757,5 @@
     endRound: endRound
   };
 })();
+
 
