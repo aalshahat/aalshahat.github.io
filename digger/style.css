@@ -116,7 +116,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   padding: clamp(18px, 3vw, 28px);
 }
 
-.lobby { display: grid; grid-template-columns: 1.25fr .85fr; gap: clamp(16px, 2.4vw, 24px); align-items: start; }
+.lobby { display: grid; gap: clamp(16px, 2.4vw, 24px); align-items: start; }
 
 /* ---------- hero ---------- */
 .hero-tag {
@@ -333,13 +333,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 
 .overlay {
-  position: absolute; inset: 0;
-  display: grid; place-items: center;
+  position: fixed; inset: 0; z-index: 40;
+  display: flex; align-items: flex-start; justify-content: center;
+  overflow-y: auto; overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   background: rgba(6, 13, 43, .82);
   padding: 14px;
   line-height: 1.6;
 }
 .overlay-card {
+  margin: auto;
   background: var(--paper);
   border: 5px solid var(--ink); border-radius: 20px;
   box-shadow: 8px 8px 0 var(--yellow);
@@ -448,9 +451,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .hud > * { min-width: 0; }
 .stage { width: 100%; }
 #cv { display: block; }
-@media (min-width: 861px) {
-  .lobby { grid-template-columns: minmax(0, 1.25fr) minmax(0, .85fr); }
-}
 
 /* short screens: keep the pad on screen */
 @media (max-height: 700px) {
@@ -481,12 +481,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 
 /* --- overlay must stay reachable on short screens --- */
-.overlay {
-  display: flex; align-items: flex-start; justify-content: center;
-  overflow-y: auto; overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
-}
-.overlay-card { margin: auto; }
 @media (max-height: 700px) {
   .overlay { padding: 8px; }
   .overlay-card { padding: 12px 14px; gap: 7px; }
@@ -515,11 +509,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 
 /* ---------- in-game screen fits the viewport ---------- */
-.overlay { position: fixed; inset: 0; z-index: 40; }
 
 body.in-game { display: flex; flex-direction: column; height: 100svh; overflow: hidden; }
 body.in-game .wrap { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding-top: 8px; padding-bottom: 8px; }
-body.in-game #game { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+body.in-game #game { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; justify-content: flex-start; gap: 10px; }
 body.in-game .rulebar { display: none; }
 body.in-game .stage { align-self: center; margin: 0 auto; max-height: none; max-width: 100%; }
 body.in-game #cv { width: auto; height: auto; max-width: none; max-height: none; }
@@ -541,9 +534,6 @@ body.in-game .hint { display: none; }
   body.in-game .stage { align-self: auto; }
 }
 
-/* in-game: keep the cards right above the board */
-body.in-game #game { justify-content: flex-start; gap: 10px; }
-
 /* the room card is first now: keep it narrow and the rules card wide */
 @media (min-width: 861px) {
   .lobby { grid-template-columns: minmax(0, .85fr) minmax(0, 1.25fr); }
@@ -557,3 +547,4 @@ body.in-game #game { justify-content: flex-start; gap: 10px; }
   background: var(--ink);
   margin-top: 4px;
 }
+
