@@ -516,7 +516,7 @@ body.in-game #game { flex: 1 1 auto; min-height: 0; display: flex; flex-directio
 body.in-game .rulebar { display: none; }
 body.in-game .stage { align-self: center; margin: 0 auto; max-height: none; max-width: 100%; }
 body.in-game #cv { width: auto; height: auto; max-width: none; max-height: none; }
-body.in-game .pad { position: static; flex: 0 0 auto; margin: 0 auto; }
+body.in-game .pad { position: static; flex: 0 0 auto; margin: auto auto 14px; }
 body.in-game .hint { display: none; }
 
 @media (max-height: 700px) {
@@ -527,10 +527,15 @@ body.in-game .hint { display: none; }
   body.in-game .hud-round { font-size: 15px; }
   body.in-game .hud-em { font-size: 10.5px; }
   body.in-game .hud-clock { font-size: 11px; }
-  body.in-game .pad { grid-template-columns: repeat(3, 48px); grid-template-rows: repeat(3, 42px); gap: 5px; }
+}
+@media (max-width: 700px) {
+  body.in-game .pad { grid-template-columns: repeat(3, 56px); grid-template-rows: repeat(3, 56px); gap: 6px; }
 }
 @media (orientation: landscape) and (max-height: 520px) {
-  body.in-game .pad { position: fixed; inset-inline-end: 12px; bottom: 12px; z-index: 30; }
+  body.in-game .pad {
+    position: fixed; inset-inline-end: 12px; bottom: 12px; z-index: 30;
+    grid-template-columns: repeat(3, 52px); grid-template-rows: repeat(3, 44px); gap: 5px; margin: 0;
+  }
   body.in-game .stage { align-self: auto; }
 }
 
@@ -547,4 +552,5 @@ body.in-game .hint { display: none; }
   background: var(--ink);
   margin-top: 4px;
 }
+
 
