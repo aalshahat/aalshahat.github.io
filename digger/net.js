@@ -46,6 +46,7 @@ const STATE_KEY = 'digger.state.';
 
 let roundSec = 150;
 let soloBest = 0;
+try { soloBest = parseInt(localStorage.getItem('digger.record') || '0', 10) || 0; } catch (e) {}
 
 function saveSession(c, seat, sec) {
   try { localStorage.setItem(SAVE_KEY, JSON.stringify({ code: c, seat: seat, sec: sec })); } catch (e) {}
@@ -139,6 +140,8 @@ function clearTimer() {
 function teardown() {
   unsubs.forEach((u) => { try { u(); } catch (e) {} });
   unsubs = [];
+  if (stateUnsub) { try { stateUnsub(); } catch (e) {} stateUnsub = null; }
+  if (rematchUnsub) { try { rematchUnsub(); } catch (e) {} rematchUnsub = null; }
   if (tickTimer) { clearInterval(tickTimer); tickTimer = null; }
   started = false;
   role = null;
@@ -234,6 +237,7 @@ function beginHost() {
   lastOverKey = '';
 
   S.wins = [0, 0];
+  D.setSolo(false);
   D.setRoundTime(roundSec);
   D.newLevel(1);
   D.liveView(view);
@@ -400,12 +404,10 @@ btnSolo.addEventListener('click', () => {
   overlay.hidden = true;
   lastOverKey = '';
   D.setSolo(true);
-  D.setRoundTime(roundSec);
   S.wins = [0, 0];
   D.setRoundTime(roundSec);
   D.newLevel(1);
   D.liveView(view);
-  saveSession(code, 'p1', roundSec);
   syncHUD();
   resetHeld();
   audioCtx();
@@ -545,6 +547,7 @@ cv.addEventListener('touchmove', (e) => {
   const d = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
   held = [d];
   commitInput();
+  touchStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
 }, { passive: true });
 cv.addEventListener('touchend', () => {
   touchStart = null;
@@ -647,45 +650,37 @@ function livesHTML(n) {
   return out;
 }
 
+let hudLast = {};
 function syncHUD() {
   const me = view.players[myIndex] || { score: 0, lives: 0 };
   const them = view.players[1 - myIndex] || { score: 0, lives: 0 };
-  youScore.textContent = me.score;
-  themScore.textContent = them.score;
-  youLives.innerHTML = livesHTML(me.lives);
-  themLives.innerHTML = livesHTML(them.lives);
-  youWins.textContent = 'WINS ' + (view.wins[myIndex] || 0);
-  themWins.textContent = 'WINS ' + (view.wins[1 - myIndex] || 0);
-  roundNum.textContent = view.round;
-  emLeft.textContent = view.emeralds.length;
-  const pad3 = (n) => ('00' + Math.max(0, n | 0)).slice(-3);
-  sbScore.textContent = pad3(me.score);
-  sbCave.textContent = pad3(view.round);
-  sbLives.textContent = ('0' + Math.max(0, me.lives | 0)).slice(-2);
-  try {
-    const prevBest = parseInt(localStorage.getItem('digger.record') || '0', 10) || 0;
-    if ((me.score | 0) > prevBest) localStorage.setItem('digger.record', String(me.score | 0));
-    sbRecord.textContent = pad3(Math.max(prevBest, me.score | 0));
-  } catch (e) {
-    sbRecord.textContent = pad3(me.score);
+  const pad3 = (v) => ('00' + Math.max(0, v | 0)).slice(-3);
+  const set = (key, node, val, html) => {
+    if (hudLast[key] === val) return;
+    hudLast[key] = val;
+    if (html) node.innerHTML = val; else node.textContent = val;
+  };
+  set('ys', youScore, String(me.score | 0));
+  set('ts', themScore, String(them.score | 0));
+  set('yl', youLives, livesHTML(me.lives), true);
+  set('tl', themLives, livesHTML(them.lives), true);
+  set('yw', youWins, 'WINS ' + (view.wins[myIndex] || 0));
+  set('tw', themWins, 'WINS ' + (view.wins[1 - myIndex] || 0));
+  set('rn', roundNum, String(view.round));
+  set('em', emLeft, String(view.emeralds.length));
+  set('sc', sbScore, pad3(me.score));
+  set('cv', sbCave, pad3(view.round));
+  set('lv', sbLives, ('0' + Math.max(0, me.lives | 0)).slice(-2));
+  if ((me.score | 0) > soloBest) {
+    soloBest = me.score | 0;
+    try { localStorage.setItem('digger.record', String(soloBest)); } catch (e) {}
   }
-
+  set('rec', sbRecord, pad3(Math.max(soloBest, me.score | 0)));
   const tl = Math.max(0, Math.ceil(view.timeLeft || 0));
   const mm = Math.floor(tl / 60), ss = tl % 60;
-  clockEl.textContent = mm + ':' + (ss < 10 ? '0' + ss : ss);
-  clockEl.classList.toggle('hot', tl <= 20);
-}
-
-function handlePeerFlag(sn) {
-  if (!sn.exists()) return;
-  if (sn.val() === false) { if (!lost) showOverlayLost(); return; }
-  if (!lost) return;
-  lost = false;
-  overlay.hidden = true;
-  lastOverKey = '';
-  setStatus('متصل', 'on');
-  if (role === 'host') pushState();
-  syncHUD();
+  set('clk', clockEl, mm + ':' + (ss < 10 ? '0' + ss : ss));
+  const hot = tl <= 20;
+  if (hudLast.hot !== hot) { hudLast.hot = hot; clockEl.classList.toggle('hot', hot); }
 }
 
 function showOverlayLost() {
@@ -870,6 +865,7 @@ async function tryResume() {
     unsubs.push(onValue(ref(db, roomPath('players/online2')), (sn) => {
       handlePeerFlag(sn);
     }));
+    started = true;
     subscribeRematch();
     if (tickTimer) clearInterval(tickTimer);
     tickTimer = setInterval(pushState, TICK_MS);
@@ -891,7 +887,9 @@ async function tryResume() {
     lastOverKey = '';
     onDisconnect(ref(db, roomPath('players/online2'))).set(false);
     set(ref(db, roomPath('players/online2')), true).catch(() => {});
+    started = true;
     subscribeState();
+    subscribeRematch();
     unsubs.push(onValue(ref(db, roomPath('players/online1')), (sn) => {
       handlePeerFlag(sn);
     }));
@@ -937,4 +935,5 @@ tryResume();
   new MutationObserver(fit).observe(g, { attributes: true, attributeFilter: ['hidden'] });
   fit();
 })();
+
 
