@@ -735,7 +735,7 @@
     S.round = snap.r || 1;
     S.over = snap.o || null;
     S.wins = snap.w ? [snap.w[0], snap.w[1]] : [0, 0];
-    S.timeLeft = (typeof snap.tl === 'number' && snap.tl > 0) ? snap.tl : ROUND_TIME;
+    S.timeLeft = (typeof snap.tl === 'number' && snap.tl >= 0) ? snap.tl : ROUND_TIME;
     S.nextId = 1000;
     return true;
   }
