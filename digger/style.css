@@ -529,7 +529,11 @@ body.in-game .hint { display: none; }
   body.in-game .hud-clock { font-size: 11px; }
 }
 @media (max-width: 700px) {
-  body.in-game .pad { grid-template-columns: repeat(3, 56px); grid-template-rows: repeat(3, 56px); gap: 6px; margin: auto auto 14px; }
+  body.in-game #game { padding-bottom: max(70px, env(safe-area-inset-bottom)); }
+  body.in-game .pad { grid-template-columns: repeat(3, 56px); grid-template-rows: repeat(3, 56px); gap: 6px; margin: auto; }
+}
+@media (max-width: 700px) and (max-height: 700px) {
+  body.in-game #cv { max-height: calc(100svh - 450px); }
 }
 @media (orientation: landscape) and (max-height: 520px) {
   body.in-game .pad {
