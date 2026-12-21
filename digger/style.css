@@ -533,7 +533,7 @@ body.in-game .hint { display: none; }
   body.in-game .pad { grid-template-columns: repeat(3, 56px); grid-template-rows: repeat(3, 56px); gap: 6px; margin: auto; }
 }
 @media (max-width: 700px) and (max-height: 700px) {
-  body.in-game #cv { max-height: calc(100svh - 450px); }
+  body.in-game .stage { zoom: 0.86; }
 }
 @media (orientation: landscape) and (max-height: 520px) {
   body.in-game .pad {
